@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up and open the HLRD-SAFE local browser workspace for live freight planning runs.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>HLRD-SAFE | Live Workspace</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./workspace.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="identity" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+      <nav aria-label="Primary">
+        <a href="./">Research &amp; Results</a>
+        <a href="./#framework">Framework</a>
+        <a href="./#results">Campaign</a>
+      </nav>
+      <a class="button primary workspace-nav" href="./live.html" aria-current="page">Live Workspace</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="live-layout" id="workspace">
+      <section class="live-intro" aria-labelledby="live-title">
+        <h1 id="live-title">Live Workspace</h1>
+        <p class="hero-lead">Run HLRD-SAFE on the Maharashtra study network. Choose standard operation, hub failure, or route blockage and adjust demand, hub count, and service limits.</p>
+        <div class="actions workspace-actions">
+          <a class="button primary" href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer">Open Live Workspace</a>
+          <a class="button secondary" href="#download">Set up the local runner</a>
+        </div>
+        <p class="runner-note">The workspace opens in a new tab on this computer. Start the runner before opening it.</p>
+        <ol class="pilot-list live-flow">
+          <li><strong>Set the planning inputs.</strong> Choose a scenario and create or reopen a run.</li>
+          <li><strong>Follow verification and review.</strong> Inspect the formulation dossier and save a decision before resuming.</li>
+          <li><strong>Inspect the validated result.</strong> See the solution and download the available reports.</li>
+        </ol>
+      </section>
+      <section class="runner-setup" id="download" aria-labelledby="download-title" tabindex="-1">
+        <h2 id="download-title">Local runner setup</h2>
+        <ol class="setup-steps">
+          <li><strong>Prepare your Mac.</strong> Start Docker Desktop. Have Python 3.12, a compatible Gurobi licence, and your LLM provider key ready.</li>
+          <li><strong>Install the runner.</strong> <span id="release-pending">The browser package is pending public release.</span> <span id="release-status">You can run a fresh M2 case from Terminal with the research launcher.</span>
+            <div id="release-links" class="repro-links" hidden></div>
+            <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/REVIEWER_GUIDE.md">Research launcher setup</a>
+          </li>
+          <li><strong>Launch the workspace.</strong> If you've installed the browser package, follow its README to start the runner. Keep Terminal open, then select <strong>Open Live Workspace</strong>.</li>
+        </ol>
+      </section>
+    </div>
+    <section class="section live-pilot" id="evaluate" aria-labelledby="evaluate-title">
+      <div class="evaluation-brief">
+        <h2 id="evaluate-title">Scope a pilot around one decision</h2>
+        <p>Start with one region and a concrete question, such as where to route freight when a hub closes. Use the Maharashtra demo to see what the workflow produces before evaluating it on your own network.</p>
+        <dl class="pilot-list">
+          <div><dt>Describe the baseline</dt><dd>Collect freight volumes by origin and destination, candidate hubs, lanes, travel times, and fleet costs.</dd></div>
+          <div><dt>Agree on the constraints</dt><dd>Choose service limits, compatible vehicles, and one disruption to test.</dd></div>
+          <div><dt>Define success</dt><dd>Compare the proposed plan with your existing network on cost, service limits, and fleet requirements under the same assumptions.</dd></div>
+        </dl>
+        <p class="pilot-note">The current workspace uses the Maharashtra study network with editable planning values. A company-network pilot would require preparing its data and adapting the model inputs.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="identity" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+</body>
+</html>

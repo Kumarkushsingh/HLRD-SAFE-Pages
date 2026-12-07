@@ -1,0 +1,505 @@
+{
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777
+    },
+    {
+      "id": "2",
+      "name": "Pune",
+      "lat": 18.5204,
+      "lon": 73.8567
+    },
+    {
+      "id": "3",
+      "name": "Nagpur",
+      "lat": 21.1458,
+      "lon": 79.0882
+    },
+    {
+      "id": "4",
+      "name": "Nashik",
+      "lat": 19.9975,
+      "lon": 73.7898
+    },
+    {
+      "id": "5",
+      "name": "Aurangabad",
+      "lat": 19.8762,
+      "lon": 75.3433
+    },
+    {
+      "id": "6",
+      "name": "Amravati",
+      "lat": 20.9374,
+      "lon": 77.7796
+    },
+    {
+      "id": "7",
+      "name": "Kolhapur",
+      "lat": 16.7049,
+      "lon": 74.2433
+    },
+    {
+      "id": "8",
+      "name": "Solapur",
+      "lat": 17.6599,
+      "lon": 75.9064
+    },
+    {
+      "id": "9",
+      "name": "Akola",
+      "lat": 20.7002,
+      "lon": 77.0082
+    },
+    {
+      "id": "10",
+      "name": "Jalgaon",
+      "lat": 21.0077,
+      "lon": 75.5626
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "relaxed_normal",
+      "baselineId": "relaxed_normal5420_mh1",
+      "objective": 10608.128811218223,
+      "validation": "PASS",
+      "controls": {
+        "W": 100,
+        "p": 3,
+        "T_a": 8,
+        "T_h": 10
+      },
+      "accessPolicy": "relaxed_multi_vehicle",
+      "failedHubs": [],
+      "hubs": [
+        "3",
+        "5",
+        "6"
+      ],
+      "routeEvidence": {
+        "method": "HiGHS reconstruction with certified hubs fixed",
+        "incumbent": 10608.128811218223,
+        "bestBoundWithHubsFixed": 10608.128811218223,
+        "primalValidation": "PASS",
+        "validationTolerance": 1e-05
+      },
+      "assignments": {
+        "1": "5",
+        "2": "5",
+        "3": "3",
+        "4": "5",
+        "5": "5",
+        "6": "6",
+        "7": "5",
+        "8": "5",
+        "9": "6",
+        "10": "6"
+      },
+      "paths": [
+        {
+          "nodes": [
+            "3",
+            "6"
+          ],
+          "tonnes": 3.9803
+        },
+        {
+          "nodes": [
+            "3",
+            "6",
+            "5"
+          ],
+          "tonnes": 3.4816
+        },
+        {
+          "nodes": [
+            "5",
+            "6"
+          ],
+          "tonnes": 26.097
+        },
+        {
+          "nodes": [
+            "5",
+            "6",
+            "3"
+          ],
+          "tonnes": 3.5111
+        },
+        {
+          "nodes": [
+            "6",
+            "3"
+          ],
+          "tonnes": 4.1168
+        },
+        {
+          "nodes": [
+            "6",
+            "5"
+          ],
+          "tonnes": 26.7245
+        }
+      ],
+      "accessPaths": {
+        "1": [
+          "1",
+          "4",
+          "5"
+        ],
+        "4": [
+          "4",
+          "5"
+        ],
+        "2": [
+          "2",
+          "5"
+        ],
+        "7": [
+          "7",
+          "5"
+        ],
+        "8": [
+          "8",
+          "5"
+        ],
+        "10": [
+          "10",
+          "9",
+          "6"
+        ],
+        "9": [
+          "9",
+          "6"
+        ]
+      },
+      "service": {
+        "access": {
+          "limit": 8,
+          "status": "Within limit",
+          "maximum": 7.561438071211485,
+          "slack": 0.4385619287885154,
+          "route": "rho_0053",
+          "nodes": [
+            "1",
+            "4",
+            "5"
+          ]
+        },
+        "inter_hub": {
+          "limit": 10,
+          "status": "Within limit",
+          "maximum": 7.9624272743739155,
+          "slack": 2.0375727256260845,
+          "route": "pi_0130",
+          "nodes": [
+            "3",
+            "6",
+            "5"
+          ]
+        }
+      },
+      "fleet": {
+        "freight_train": 2
+      }
+    },
+    {
+      "scenario": "hub_failure",
+      "sourceLine": 2,
+      "runId": "rep1_m2_0002_mh1_hub_failure_rep01",
+      "objective": 10779.474803397803,
+      "validation": "PASS",
+      "controls": {
+        "W": 100.0,
+        "p": 3,
+        "T_a": 8.0,
+        "T_h": 10.0
+      },
+      "accessPolicy": "recovery",
+      "failedHubs": [
+        "5"
+      ],
+      "hubs": [
+        "4",
+        "6",
+        "9"
+      ],
+      "assignments": {
+        "1": "4",
+        "2": "4",
+        "3": "6",
+        "4": "4",
+        "5": "9",
+        "6": "6",
+        "7": "4",
+        "8": "4",
+        "9": "9",
+        "10": "9"
+      },
+      "paths": [
+        {
+          "nodes": [
+            "4",
+            "9"
+          ],
+          "tonnes": 9.6343
+        },
+        {
+          "nodes": [
+            "4",
+            "9",
+            "6"
+          ],
+          "tonnes": 19.4277
+        },
+        {
+          "nodes": [
+            "6",
+            "9"
+          ],
+          "tonnes": 9.7514
+        },
+        {
+          "nodes": [
+            "6",
+            "9",
+            "4"
+          ],
+          "tonnes": 20.0033
+        },
+        {
+          "nodes": [
+            "9",
+            "4"
+          ],
+          "tonnes": 9.5582
+        },
+        {
+          "nodes": [
+            "9",
+            "6"
+          ],
+          "tonnes": 9.3767
+        }
+      ],
+      "fleet": {
+        "freight_train": 2
+      },
+      "service": {
+        "access": {
+          "limit": 8.0,
+          "status": "Within limit",
+          "maximum": 7.596187739256883,
+          "slack": 0.40381226074311716,
+          "route": "rho_0046",
+          "nodes": [
+            "8",
+            "4"
+          ]
+        },
+        "inter_hub": {
+          "limit": 10.0,
+          "status": "Within limit",
+          "maximum": 8.148466560652102,
+          "slack": 1.8515334393478984,
+          "route": "pi_0116",
+          "nodes": [
+            "6",
+            "9",
+            "4"
+          ]
+        }
+      },
+      "accessPaths": {
+        "1": [
+          "1",
+          "4"
+        ],
+        "2": [
+          "2",
+          "4"
+        ],
+        "7": [
+          "7",
+          "4"
+        ],
+        "8": [
+          "8",
+          "4"
+        ],
+        "3": [
+          "3",
+          "6"
+        ],
+        "5": [
+          "5",
+          "10",
+          "9"
+        ],
+        "10": [
+          "10",
+          "9"
+        ]
+      }
+    },
+    {
+      "scenario": "route_blockage",
+      "sourceLine": 3,
+      "runId": "rep1_m2_0003_mh1_route_blockage_rep01",
+      "objective": 10709.228308100406,
+      "validation": "PASS",
+      "controls": {
+        "W": 100.0,
+        "T_a": 8.0,
+        "T_h": 10.0,
+        "p": 3
+      },
+      "accessPolicy": "recovery",
+      "failedHubs": [],
+      "blockedLink": [
+        "3",
+        "6"
+      ],
+      "hubs": [
+        "5",
+        "9",
+        "10"
+      ],
+      "assignments": {
+        "1": "5",
+        "2": "5",
+        "3": "5",
+        "4": "5",
+        "5": "5",
+        "6": "5",
+        "7": "5",
+        "8": "5",
+        "9": "9",
+        "10": "10"
+      },
+      "paths": [
+        {
+          "nodes": [
+            "10",
+            "5"
+          ],
+          "tonnes": 8.8598
+        },
+        {
+          "nodes": [
+            "10",
+            "9"
+          ],
+          "tonnes": 0.834
+        },
+        {
+          "nodes": [
+            "5",
+            "10"
+          ],
+          "tonnes": 9.0392
+        },
+        {
+          "nodes": [
+            "5",
+            "10",
+            "9"
+          ],
+          "tonnes": 0.9841
+        },
+        {
+          "nodes": [
+            "5",
+            "9"
+          ],
+          "tonnes": 7.0
+        },
+        {
+          "nodes": [
+            "9",
+            "10"
+          ],
+          "tonnes": 0.8325
+        },
+        {
+          "nodes": [
+            "9",
+            "10",
+            "5"
+          ],
+          "tonnes": 0.8113
+        },
+        {
+          "nodes": [
+            "9",
+            "5"
+          ],
+          "tonnes": 7.0
+        }
+      ],
+      "fleet": {
+        "truck": 4
+      },
+      "service": {
+        "access": {
+          "limit": 8.0,
+          "status": "Within limit",
+          "maximum": 7.662675170261507,
+          "slack": 0.33732482973849276,
+          "route": "rho_0054",
+          "nodes": [
+            "3",
+            "5"
+          ]
+        },
+        "inter_hub": {
+          "limit": 10.0,
+          "status": "Within limit",
+          "maximum": 6.403439400831524,
+          "slack": 3.596560599168476,
+          "route": "pi_0241",
+          "nodes": [
+            "9",
+            "5",
+            "10"
+          ]
+        }
+      },
+      "accessPaths": {
+        "1": [
+          "1",
+          "4",
+          "5"
+        ],
+        "4": [
+          "4",
+          "5"
+        ],
+        "2": [
+          "2",
+          "5"
+        ],
+        "3": [
+          "3",
+          "5"
+        ],
+        "6": [
+          "6",
+          "5"
+        ],
+        "7": [
+          "7",
+          "5"
+        ],
+        "8": [
+          "8",
+          "5"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+.repair-example {
+  --repair-ink: #19243a;
+  --repair-muted: #475970;
+  --repair-border: #dbe4ee;
+  --repair-focus: #245b93;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: var(--repair-ink);
+  background: #f4f7fb;
+  border: 1px solid var(--repair-border);
+  border-radius: 1rem;
+  scroll-margin-top: 1.5rem;
+}
+.repair-example + .repair-example { margin-top: 1.25rem; }
+.repair-header { margin-bottom: 1.15rem; }
+.repair-case {
+  color: var(--repair-focus);
+  font-size: .875rem;
+  font-weight: 740;
+}
+.repair-header h3 {
+  font: 500 clamp(1.75rem, 3.5vw, 2.55rem)/1.1 var(--serif);
+  letter-spacing: -.035em;
+  margin: .3rem 0 .55rem;
+}
+.repair-header > p:last-child { color: var(--repair-muted); }
+.repair-viewer { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.repair-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 0 0 .6rem; }
+.repair-steps label { position: relative; display: grid; min-width: 0; cursor: pointer; }
+.repair-steps input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.repair-steps span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 44px;
+  padding: .48rem .62rem;
+  border-radius: .45rem;
+  border: 1px solid #cbd7e5;
+  background: #fff;
+  font-size: .875rem;
+  font-weight: 710;
+  line-height: 1.25;
+}
+.repair-steps label:hover span { border-color: var(--repair-focus); }
+.repair-steps input:checked + span { color: #fff; border-color: var(--repair-focus); background: var(--repair-focus); }
+.repair-steps input:focus-visible + span { outline: 3px solid var(--repair-focus); outline-offset: 3px; }
+.repair-board {
+  background: radial-gradient(circle, #dae4ef 1px, transparent 1px) 0 0 / 15px 15px, #fff;
+  border: 1px solid var(--repair-border);
+  border-radius: .65rem;
+  padding: clamp(.75rem, 2.1vw, 1.3rem);
+}
+.repair-board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.repair-board-head h4 { margin: 0; font-size: .96rem; }
+.repair-status { font-size: .875rem; font-weight: 740; color: var(--repair-focus); }
+.repair-status.repair-finding { color: #9d3243; }
+.repair-status.repair-recheck { color: #216647; }
+.repair-equation {
+  display: flex;
+  align-items: center;
+  min-height: 5.35rem;
+  margin: .65rem 0 .75rem;
+  padding: .65rem .8rem;
+  background: #f5f8fc;
+  border: 1px solid #dde7f2;
+  border-radius: .4rem;
+  overflow-wrap: anywhere;
+}
+.repair-equation code { font: clamp(.88rem, 1.65vw, 1.03rem)/1.65 var(--mono); }
+.repair-equation mark {
+  color: #163e67;
+  background: #dbeafa;
+  padding: .12rem .16rem;
+  border-radius: .2rem;
+  font-weight: 750;
+}
+.repair-viewer:has(input[value="finding"]:checked) .repair-before { color: #831f31; background: #f9dce1; }
+.repair-equation mark.repair-recheck { color: #1d5639; background: #d6eddf; }
+.repair-context { color: var(--repair-muted); font-size: .875rem; }
+.repair-symbols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .35rem .8rem; }
+.repair-symbols div { display: flex; align-items: baseline; gap: .45rem; }
+.repair-symbols dt { font-family: var(--serif); font-weight: 740; white-space: nowrap; }
+.repair-symbols dd { color: var(--repair-muted); font-size: .875rem; }
+.repair-explanation {
+  min-height: 8rem;
+  margin-top: .65rem;
+  padding: .75rem .9rem;
+  background: #fff;
+  border-radius: .5rem;
+  border-inline-start: 3px solid var(--repair-focus);
+}
+.repair-check-id { margin-bottom: .3rem; font-size: .875rem; }
+.repair-check-id code { margin-inline-start: .3rem; color: var(--repair-muted); overflow-wrap: anywhere; }
+.repair-viewer .repair-finding, .repair-viewer .repair-recheck { display: none; }
+.repair-viewer:has(input[value="finding"]:checked) .repair-generated,
+.repair-viewer:has(input[value="recheck"]:checked) :is(.repair-generated, .repair-before) { display: none; }
+.repair-viewer:has(input[value="finding"]:checked) .repair-finding,
+.repair-viewer:has(input[value="recheck"]:checked) .repair-recheck { display: revert; }
+.repair-foot { padding-top: .75rem; color: var(--repair-muted); font-size: .875rem; }
+.repair-sources { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .4rem; }
+.repair-sources a { color: var(--repair-focus); font-weight: 690; }
+.repair-overview-heading { margin: clamp(2rem, 5vw, 3.5rem) 0 .8rem; }
+.repair-overview-heading h3 { font: 500 clamp(1.65rem, 3vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.03em; }
+@media (max-width: 640px) {
+  .repair-steps { grid-template-columns: 1fr; gap: .3rem; }
+  .repair-steps span { place-items: center start; text-align: left; }
+  .repair-symbols { grid-template-columns: 1fr; }
+  .repair-equation { min-height: 7rem; }
+  .repair-explanation { min-height: 12rem; }
+}
+.repair-overview-heading > p { margin-top: .4rem; color: #475970; }
