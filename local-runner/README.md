@@ -1,0 +1,18 @@
+# HLRD-SAFE browser control panel
+
+This local-only bridge queues operations for the existing reviewer CLI. It is not a hosted optimizer and does not replace the underlying research package. The operator confirms each exact command in the terminal; all provider credentials and licence prompts stay there.
+
+1. Download or clone HLRD-SAFE-Pages and obtain the separately pinned HLRD-SAFE-Research v0.1.1 checkout.
+2. On the documented qualified Mac configuration, install Python 3.12 and start Docker Desktop. Prepare a compatible host named-user Gurobi licence and provider key.
+3. In an interactive terminal, from the Pages checkout run:
+
+```sh
+python3 local-runner/runner.py --repo /absolute/path/to/HLRD-SAFE-Research
+```
+
+4. Open http://127.0.0.1:8765/. Queue Setup, then a Fresh case; confirm each command in the terminal by typing YES. Follow terminal prompts. For M2, review the dossier and record a decision before explicitly resuming. Paste existing run-directory paths from terminal output (must be inside the research checkout).
+5. Use Report to open saved evidence. A zero CLI exit code does not imply a validated feasible solution.
+
+The HTTP server binds to 127.0.0.1, rejects unexpected Host/Origin and unauthorized POST requests, serves only allowed static files from Pages, and launches the fixed reviewer executable with validated arguments (no shell execution). It does not send credentials or stdout/stderr to the browser. Stop with Ctrl+C. Do not expose the port publicly or tunnel it.
+
+The bridge itself can be tested without Docker or Gurobi; actual provider/solver qualification requires the documented research environment, and fresh execution has not been performed by the website.

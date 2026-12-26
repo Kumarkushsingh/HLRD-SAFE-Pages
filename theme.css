@@ -54,3 +54,4 @@ section[id] { scroll-margin-top: 100px; }
 [data-theme="dark"] .architecture-controls button:hover:not(:disabled) {background:#324c62;}
 [data-theme="dark"] .comparison-marker[aria-pressed="true"] span {color:#10232b;}
 @media(max-width:900px){.header nav{min-width:0;max-width:100%;}.header-inner{min-height:0;}}
+@media(max-width:1140px){.header-inner{grid-template-columns:1fr auto;gap:.4rem .8rem;padding-block:.55rem}.header nav{grid-row:2;grid-column:1/-1;justify-content:flex-start;gap:.9rem;overflow-x:auto;flex-wrap:nowrap;min-width:0;padding-bottom:.15rem}.header-actions{grid-column:2;grid-row:1}section[id]{scroll-margin-top:130px}}

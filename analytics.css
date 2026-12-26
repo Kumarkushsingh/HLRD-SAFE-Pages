@@ -60,3 +60,10 @@ dialog::backdrop {background:#071b20a8;}
 .detail-link {color:var(--green);font-weight:700;}
 @media(max-width:760px){.analytics-main{width:calc(100% - 1.5rem)}.analytics-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-bars{grid-template-columns:1fr}.overview-system h4{min-height:0}.overview-system strong{font-size:2rem}.compare-grid{grid-template-columns:1fr}.export-bar{align-items:flex-start}.analytics-table th,.analytics-table td{padding:.65rem}.analytics-hero{padding-top:1.8rem}.overview-heading{gap:.65rem}}
 @media print { @page{size:A4 landscape;margin:12mm} .analytics-page #main > :not(#print-content){display:none!important} .analytics-page #print-content{display:block!important;color:#12252a;background:white} .analytics-page #print-content h1{font:700 22pt system-ui;margin:0 0 5mm} .analytics-page #print-content h2{font-size:14pt;margin:5mm 0 2mm} .analytics-page #print-content p{font-size:10pt;margin:2mm 0} .analytics-page #print-content table{width:100%;border-collapse:collapse;font-size:9pt;color:#12252a} .analytics-page #print-content th,.analytics-page #print-content td{border:1px solid #c7d1d0;padding:2.5mm;text-align:left} .analytics-page #print-content th{background:#e7efec!important;print-color-adjust:exact} .analytics-page #print-content thead{display:table-header-group} .analytics-page #print-content tr{break-inside:avoid} .analytics-page #main{width:100%;padding:0} }
+@media print {
+ .print-chart-grid {display:grid;grid-template-columns:1fr 1fr;gap:8mm;break-inside:avoid;margin:3mm 0;}
+ .print-chart-grid svg{display:block;width:100%;height:auto;print-color-adjust:exact;}
+ #print-content .case-facts{grid-template-columns:repeat(3,minmax(0,1fr));}
+ #print-content .case-facts > div{background:white;border:1px solid #d4dedb;color:#12252a}
+ #print-content .case-facts dt{color:#465650}
+}

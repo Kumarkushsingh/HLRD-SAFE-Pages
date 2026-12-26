@@ -58,9 +58,32 @@ function drawCompare(){
 }
 function refresh(){page=0;records=filtered(data.cases,state());updateUrl();drawTable();}
 function download(content,mime,filename){const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=el("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function printCharts(rows){
+ const wrap=el("div",undefined,"print-chart-grid");
+ const ns="http://www.w3.org/2000/svg";
+ const node=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
+ const chart=node("svg",{viewBox:"0 0 540 180",role:"img","aria-label":"Validated feasible share for filtered cases"});
+ chart.append(node("text",{x:0,y:17,fill:"#18352e","font-size":13,"font-weight":700},"Validated feasible outcomes by system"));
+ for(const [i,r] of summary(rows).entries()){
+   const y=43+i*43;chart.append(node("text",{x:0,y:y+13,fill:"#18352e","font-size":12},r.system));
+   chart.append(node("rect",{x:46,y,width:330,height:15,rx:3,fill:"#e2ebe7"}));
+   chart.append(node("rect",{x:46,y,width:330*r.rate/100,height:15,rx:3,fill:["#a95b53","#bd8a43","#198e70"][i]}));
+   chart.append(node("text",{x:386,y:y+12,fill:"#18352e","font-size":12},r.total?r.passed+"/"+r.total+" · "+r.rate.toFixed(1)+"%":"No records"));
+ }
+ const sc=node("svg",{viewBox:"0 0 540 180",role:"img","aria-label":"Filtered feasible counts by scenario"});
+ sc.append(node("text",{x:0,y:17,fill:"#18352e","font-size":13,"font-weight":700},"Validated cases by scenario"));
+ for(const [i,name] of Object.keys(scenarios).entries()){
+   const subset=rows.filter(r=>r.scenario===name),passed=subset.filter(r=>r.feasible).length,y=43+i*43;
+   sc.append(node("text",{x:0,y:y+13,fill:"#18352e","font-size":11},scenarios[name]));
+   sc.append(node("rect",{x:130,y,width:275,height:15,rx:3,fill:"#e2ebe7"}));
+   sc.append(node("rect",{x:130,y,width:subset.length?275*passed/subset.length:0,height:15,rx:3,fill:"#198e70"}));
+   sc.append(node("text",{x:415,y:y+12,fill:"#18352e","font-size":12},passed+"/"+subset.length));
+ }
+ wrap.append(chart,sc);return wrap;
+}
 function buildPrint(){
  const out=$("print-content");out.replaceChildren(el("h1","HLRD-SAFE · Archived campaign report"),el("p","Research by Kumar Kush Singh and Rony Mitra · "+data.release+" · Generated "+new Date().toISOString().slice(0,10)),el("p","Scope: "+records.length+" of "+data.cases.length+" archived runs. "+Object.entries(state()).filter(([k,v])=>v&&k!=="sort").map(([k,v])=>k+": "+v).join(" · ")),el("p","Archived evidence only. Objectives are model cost units; different scenarios or profiles may not be directly comparable."));
- const totals=summary(records);out.append(el("h2","Validated feasible solutions"),el("p",totals.map(r=>r.system+": "+r.passed+"/"+r.total).join(" · ")));
+ const totals=summary(records);out.append(el("h2","Validated feasible solutions"),el("p",totals.map(r=>r.system+": "+r.passed+"/"+r.total).join(" · ")),printCharts(records));
  const table=el("table"),head=el("thead"),hr=el("tr");for(const h of ["Profile","System","Scenario","Outcome","Objective","Solver","Validation","Code repairs","Source line"])hr.append(el("th",h));head.append(hr);table.append(head);const body=el("tbody");
  for(const r of records){const tr=el("tr");for(const v of [r.profile,r.system,scenarios[r.scenario],outcome(r),number(r.objective),label(r.solver),label(r.validation),r.code==="NOT_RUN"?"—":r.codeRepairs,r.sourceLine])tr.append(el("td",v));body.append(tr);}table.append(body);out.append(table,el("p","Source: github.com/Kumarkushsingh/HLRD-SAFE-Research · release "+data.release));
  if(selected.size){out.append(el("h2","Selected case evidence"));for(const r of selected.values())out.append(el("h3",title(r)),facts(r),el("p",evidence(r)));}

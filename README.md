@@ -11,7 +11,7 @@ Public static research demonstrator for **HLRD-SAFE**, by Kumar Kush Singh and R
 - Research analytics: all 162 archived records, scenario-specific feasibility comparison, search/filter/sort, case inspection and side-by-side comparison.
 - Filtered CSV and JSON exports, and print-ready reports via the browser's Save as PDF option.
 - System-aware, persistent light/dark mode.
-- Local runner setup (the runner download is pending; the public website does not execute Gurobi or call an LLM).
+- Local reviewer bridge setup (source available; the static public website does not execute Gurobi or call an LLM).
 
 Data is pinned to [HLRD-SAFE Research v0.1.1](https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1). Results are archived, not fresh executions. The reconstructed relaxed-normal MH1 reference is distinct from the archived standard-operation case. Do not directly compare objectives across incompatible assumptions.
 
@@ -27,3 +27,30 @@ node --test tests/campaign.test.mjs
 Open http://127.0.0.1:8000/ or /analytics.html. Use a local HTTP server rather than opening the HTML file directly because archived JSON is fetched by the browser.
 
 The static files are deployed via GitHub Pages. Only the public Pages repository contains this implementation; the source research and archived evidence repositories are not modified by this site.
+
+## Supporting studies and model lab
+
+- `experiments.html`: demand sensitivity (five supporting runs) and paired formulation ablation (27 initial candidates, 135 dependent branches). Metrics and qualifications are derived from the pinned study records, not synthesized.
+- `lab.html`: educational model constraint families; proportional OD demand scaling on the original 90 ordered pairs; interactive MH1 network with archived route flows, selectable layers, and limited display checks.
+- `studies/evidence.json`: browser-ready projection of the three unchanged CSV files in `studies/`, each copied from the pinned v0.1.1 source listed under its `sources` property. The original CSVs retain full source fields.
+- `analytics.html`: filtered printable campaign reports with embedded vector feasibility and scenario charts. Save as PDF in the browser.
+- Offline cache: after a successful initial HTTPS visit, the public archive and demo assets are cached together within the Pages scope. No remote API, external research file, or fresh solver execution is cached. A new service-worker version replaces the old snapshot.
+
+## Local control panel
+
+The public site includes a download of the Pages source and instructions for the local-only reviewer bridge. From the extracted Pages directory in an interactive terminal:
+
+```sh
+python3 local-runner/runner.py --repo /absolute/path/to/HLRD-SAFE-Research
+```
+
+Open http://127.0.0.1:8765/. Choose a supported reviewer operation, confirm the exact command in the terminal, and follow CLI prompts. No API keys, licence paths or process output travel to the browser. Setup and fresh execution require the qualified research release environment; this bridge does not qualify a new platform or bypass human approval. See `local-runner/README.md`.
+
+## Expanded checks
+
+```sh
+node --test tests/*.test.mjs
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+Automated checks cover archived campaign and study counts, demand conservation, CSV handling, paired-set integrity, CLI argument validation, directory containment and loopback HTTP authorization.

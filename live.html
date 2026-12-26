@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="./site.css">
   <script src="./theme.js"></script>
   <link rel="stylesheet" href="./theme.css">
-  <script src="./workspace.js" defer></script>
+  
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +22,7 @@
         <a href="./">Research &amp; Results</a>
         <a href="./#framework">Framework</a>
         <a href="./#results">Campaign</a>
-        <a href="./analytics.html">Analytics</a>
+        <a href="./analytics.html">Analytics</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a>
       </nav>
       <div class="header-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><a class="button primary workspace-nav" href="./live.html" aria-current="page">Live Workspace</a></div>
     </div>
@@ -40,16 +42,20 @@
           <li><strong>Follow verification and review.</strong> Inspect the formulation dossier and save a decision before resuming.</li>
           <li><strong>Inspect the validated result.</strong> See the solution and download the available reports.</li>
         </ol>
+        <div class="research-links"><a class="button primary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Pages/archive/refs/heads/main.zip">Download Pages source (ZIP)</a><a class="button secondary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Pages/tree/main/local-runner">Local bridge guide</a></div>
+        <p class="runner-note">From the extracted Pages checkout, point the bridge at your existing HLRD-SAFE-Research checkout:</p>
+        <pre class="terminal-command">python3 local-runner/runner.py --repo /absolute/path/to/HLRD-SAFE-Research</pre>
+        <p class="runner-note">This bridge queues operations for the existing reviewer CLI; it does not install the research package, host Gurobi, or execute remotely. Use the qualified local environment and read the terminal output.</p>
       </section>
       <section class="runner-setup" id="download" aria-labelledby="download-title" tabindex="-1">
         <h2 id="download-title">Local runner setup</h2>
         <ol class="setup-steps">
           <li><strong>Prepare your Mac.</strong> Start Docker Desktop. Have Python 3.12, a compatible Gurobi licence, and your LLM provider key ready.</li>
-          <li><strong>Install the runner.</strong> <span id="release-pending">The browser package is pending public release.</span> <span id="release-status">You can run a fresh M2 case from Terminal with the research launcher.</span>
+          <li><strong>Install the runner.</strong> <span id="release-pending">The local reviewer bridge is now available as source in this Pages repository.</span> <span id="release-status">Download the Pages checkout and follow the bridge setup below.</span>
             <div id="release-links" class="repro-links" hidden></div>
             <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/REVIEWER_GUIDE.md">Research launcher setup</a>
           </li>
-          <li><strong>Launch the workspace.</strong> If you've installed the browser package, follow its README to start the runner. Keep Terminal open, then select <strong>Open Live Workspace</strong>.</li>
+          <li><strong>Launch the workspace.</strong> Run the bridge command below. Keep Terminal open, then select <strong>Open Live Workspace</strong>. Confirm every queued command in Terminal.</li>
         </ol>
       </section>
     </div>
