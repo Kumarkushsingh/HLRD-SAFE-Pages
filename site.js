@@ -453,7 +453,10 @@ fetch(new URL("./campaign.json", document.baseURI))
     drawCampaign(hlrdCases);
     loadExplorer(hlrdCases);
   })
-  .catch(() => {});
+  .catch(error => {
+    console.warn("Could not load campaign records.", error);
+    document.querySelector("#campaign-fallback")?.prepend("Interactive campaign unavailable. ");
+  });
 
 const cardMotion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const surface of document.querySelectorAll("[data-responsive-card]")) {

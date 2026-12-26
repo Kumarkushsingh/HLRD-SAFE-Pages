@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#f6f9f7">
   <title>HLRD-SAFE | Live Workspace</title>
   <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./theme.css">
   <script src="./workspace.js" defer></script>
 </head>
 <body id="top">
@@ -18,8 +20,9 @@
         <a href="./">Research &amp; Results</a>
         <a href="./#framework">Framework</a>
         <a href="./#results">Campaign</a>
+        <a href="./analytics.html">Analytics</a>
       </nav>
-      <a class="button primary workspace-nav" href="./live.html" aria-current="page">Live Workspace</a>
+      <div class="header-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><a class="button primary workspace-nav" href="./live.html" aria-current="page">Live Workspace</a></div>
     </div>
   </header>
   <main id="main" class="wrap">
@@ -31,7 +34,7 @@
           <a class="button primary" href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer">Open Live Workspace</a>
           <a class="button secondary" href="#download">Set up the local runner</a>
         </div>
-        <p class="runner-note">The workspace opens in a new tab on this computer. Start the runner before opening it.</p>
+        <p class="runner-note">The workspace opens in a new tab on this computer. Start the runner before opening it. No runner installed? <a href="./analytics.html">Explore the archived campaign in your browser</a>, with no licence or API key required.</p>
         <ol class="pilot-list live-flow">
           <li><strong>Set the planning inputs.</strong> Choose a scenario and create or reopen a run.</li>
           <li><strong>Follow verification and review.</strong> Inspect the formulation dossier and save a decision before resuming.</li>

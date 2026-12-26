@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {validateCampaign,filtered,summary,csv} from "../analytics-core.js";
+const data=validateCampaign(JSON.parse(readFileSync(new URL("../campaign.json",import.meta.url))));
+test("162 unique archived cases and verified totals",()=>assert.deepEqual(summary(data.cases).map(x=>[x.total,x.passed]),[[54,0],[54,51],[54,54]]));
+test("combined filters, search and sorting",()=>{const rows=filtered(data.cases,{system:"M2",scenario:"hub_failure",outcome:"pass",search:"MH1",sort:"objective-asc"});assert.equal(rows.length,10);assert.ok(rows.every(r=>r.system==="M2"&&r.scenario==="hub_failure"));assert.ok(rows.every((r,i)=>!i||r.objective>=rows[i-1].objective));});
+test("missing objective remains last",()=>{const rows=filtered(data.cases,{sort:"objective-desc"});assert.ok(Number.isFinite(rows[0].objective));assert.equal(rows.at(-1).objective,null);});
+test("CSV exact row count and formula injection protection",()=>{assert.equal(csv(data.cases).split("\r\n").length,163);assert.ok(csv([{caseId:"=1+1"}]).includes("'=1+1"));});
+test("invalid or duplicate data rejected",()=>{assert.throws(()=>validateCampaign({...data,cases:data.cases.slice(1)}));assert.throws(()=>validateCampaign({...data,cases:[...data.cases.slice(1),data.cases[1]]}));});
