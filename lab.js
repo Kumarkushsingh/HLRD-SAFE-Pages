@@ -1,8 +1,10 @@
+import {loadStudies,loadNetwork} from "./research-data.js";
+import {svg} from "./research-ui.js";
 import {validateStudy,scaledDemand,profileControls,names,fmt} from "./study-core.js";
 const $=id=>document.getElementById(id);
 const el=(t,v)=>{let n=document.createElement(t);if(v!==undefined)n.textContent=v;return n;};
 const NS="http://www.w3.org/2000/svg";
-const svg=(t,a={},v)=>{let n=document.createElementNS(NS,t);for(let [k,w] of Object.entries(a))n.setAttribute(k,w);if(v!==undefined)n.textContent=v;return n;};
+
 const constraints=[
  ["Set and index grounding","N,  Pₖ,  Πₖₗ,  Vπ","N contains ten study cities; Pₖ contains grounded access routes ending at hub k, Πₖₗ eligible inter-hub routes, and Vπ compatible vehicles. Route eligibility is established before model generation.","Grounding · route eligibility"],
  ["Cost minimization","min  Σρ cρ zρ + Σπ,v cπᵛ uπᵛ","Minimize access-route costs and inter-hub vehicle costs. zρ selects an access route; uπᵛ dimensions vehicles on an eligible hub route. Coefficients and route options depend on the grounded instance.","Objective · cost consistency"],
@@ -45,6 +47,6 @@ function updateMap(){
  $("network-checks").replaceChildren(...checks.map(([s,pass])=>el("p",(pass?"✓ ":"✗ ")+s)));
  $("network-routes").replaceChildren(...visible.map(r=>{const tr=el("tr");tr.append(el("td",r.nodes.map(id=>names[id]).join(" → ")),el("td",fmt(r.tonnes,4)));return tr;}));if(!visible.length){const r=el("tr"),td=el("td","No archived paths meet this filter.");td.colSpan=2;r.append(td);$("network-routes").append(r);}
 }
-async function loadJSON(url){const r=await fetch(url);if(!r.ok)throw Error(url);return r.json();}
-try{studies=validateStudy(await loadJSON("./studies/evidence.json"));drawDemand();}catch(e){$("demand-stats").textContent="Demand archive unavailable.";}
-try{network=await loadJSON("./mh1-comparison.json");if(network.nodes.length!==10||network.cases.length!==3)throw Error("Invalid network evidence");const scenario=new URLSearchParams(location.search).get("scenario");if(network.cases.some(r=>r.scenario===scenario))$("network-scenario").value=scenario;for(const id of ["network-scenario","network-city","network-threshold","access-layer","freight-layer"])$(id).addEventListener("change",updateMap);updateMap();$("network-load").hidden=true;$("network-body").hidden=false;}catch(e){console.error(e);$("network-load").textContent="Archived network could not be loaded.";}
+
+try{studies=await loadStudies();drawDemand();}catch(e){$("demand-stats").textContent="Demand archive unavailable.";}
+try{network=await loadNetwork();const scenario=new URLSearchParams(location.search).get("scenario");if(network.cases.some(r=>r.scenario===scenario))$("network-scenario").value=scenario;for(const id of ["network-scenario","network-city","network-threshold","access-layer","freight-layer"])$(id).addEventListener("change",updateMap);updateMap();$("network-load").hidden=true;$("network-body").hidden=false;}catch(e){console.error(e);$("network-load").textContent="Archived network could not be loaded.";}

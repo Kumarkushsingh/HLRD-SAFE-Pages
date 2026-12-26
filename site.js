@@ -1,5 +1,7 @@
-"use strict";
+import {loadCampaign,loadNetwork,caseURL,scenarios as scenarioNames} from "./research-data.js";
+import {key as caseKey,outcome} from "./analytics-core.js";
 
+if(document.querySelector("#network-plot")){
 const cities = [
   { name: "Mumbai", lat: 19.0760, lon: 72.8777, label: "above" },
   { name: "Pune", lat: 18.5204, lon: 73.8567, label: "below" },
@@ -79,8 +81,10 @@ function drawNetwork() {
 new ResizeObserver(drawNetwork).observe(plot);
 drawNetwork();
 
+}
+
 const copy = document.querySelector(".copy");
-if (navigator.clipboard?.writeText) {
+if (copy && navigator.clipboard?.writeText) {
   copy.hidden = false;
   let reset;
   copy.addEventListener("click", async () => {
@@ -95,9 +99,7 @@ if (navigator.clipboard?.writeText) {
   });
 }
 
-const scenarioNames = {
-  standard: "Standard operation", hub_failure: "Hub failure", route_blockage: "Route blockage",
-};
+
 const campaignNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
 
 function addText(parent, tag, content) {
@@ -118,7 +120,7 @@ function loadReplay(cases) {
   const records = new Map(cases.filter(({ system, profile, feasible }) =>
     system === "M2" && profile === "MH1" && feasible
   ).map(record => [record.scenario, record]));
-  let record = records.get("standard");
+  let record = records.get(new URLSearchParams(location.search).get("scenario")) || records.get("standard");
   if (!record) return;
   const stages = [
     ["Formulation", "Semantic and structural checks verified the candidate before human review.",
@@ -194,16 +196,7 @@ function loadReplay(cases) {
   document.querySelector("#replay-fallback").hidden = true;
 }
 
-function caseKey(record) {
-  return [record.profile, record.scenario, record.system].join(".");
-}
-
-function caseUrl(record) {
-  const url = new URL(window.location.href);
-  url.searchParams.set("case", caseKey(record));
-  url.hash = "case-detail";
-  return url;
-}
+const caseUrl=caseURL;
 
 function caseTitle(record) {
   return record.profile + " · " + scenarioNames[record.scenario] + " · " + record.system;
@@ -281,7 +274,7 @@ function drawCampaign(cases) {
   document.querySelector("#campaign-fallback").hidden = true;
 }
 
-function drawCaseStages(record) {
+export function drawCaseStages(record,container) {
   const stages = [
     ["Formulation", "Check whether the proposed model covers the required relationships and satisfies the structural invariants.",
       [["Semantic verification", record.semantics], ["Structural verification", record.structure]]],
@@ -293,7 +286,6 @@ function drawCaseStages(record) {
       [["Solver status", record.solver], ["Solution validation", record.validation],
       ["Objective (model cost units)", record.feasible ? record.objective : "Unavailable"]]],
   ];
-  const container = document.querySelector("#case-stages");
   container.replaceChildren();
   const controls = addText(container, "div", "");
   controls.className = "replay-steps";
@@ -325,138 +317,22 @@ function drawCaseStages(record) {
     const key = caseKey(record);
     if ((index === 0 && key === "MH1.standard.M2") || (index === 2 && key === "MH16.route_blockage.M2")) {
       const link = addText(detail, "a", index === 0 ? "See the archived formulation repair" : "See the archived code repair");
-      link.href = index === 0 ? "#formulation-repair" : "#code-repair";
+      link.href = index === 0 ? "./framework.html#formulation-repair" : "./framework.html#code-repair";
     }
   }
   select(3);
 }
 
-function loadExplorer(cases) {
-  const profile = document.querySelector("#explorer-profile");
-  const scenario = document.querySelector("#explorer-scenario");
-  const body = document.querySelector("#explorer-rows");
-  const panel = document.querySelector("#case-detail");
-  const heading = document.querySelector("#case-title");
-  const copy = document.querySelector("#case-copy");
-  const copyStatus = document.querySelector("#case-copy-status");
-  const permalink = document.querySelector("#case-permalink");
-  const filters = document.querySelector("#explorer-filters");
-  const recordsByKey = new Map(cases.map((record) => [caseKey(record), record]));
-  let currentKey = "";
-  let caseOpener;
-  copy.hidden = !navigator.clipboard?.writeText;
-
-  for (const value of new Set(cases.map((record) => record.profile))) {
-    addText(profile, "option", value).value = value;
-  }
-
-  const draw = () => {
-    const records = cases.filter((record) => (!profile.value || profile.value === record.profile) &&
-      (!scenario.value || scenario.value === record.scenario));
-    const fragment = document.createDocumentFragment();
-    for (const record of records) {
-      const row = document.createElement("tr");
-      const cell = addText(row, "th", "");
-      cell.scope = "row";
-      const link = addText(cell, "a", record.profile);
-      link.href = caseUrl(record);
-      link.dataset.caseKey = caseKey(record);
-      link.setAttribute("aria-label", "Open case " + caseTitle(record));
-      if (link.dataset.caseKey === currentKey) link.setAttribute("aria-current", "true");
-      addText(row, "td", scenarioNames[record.scenario]);
-      const verdict = addText(row, "td", caseOutcome(record)[0]);
-      verdict.dataset.feasible = String(record.feasible);
-      addText(row, "td", publishedValue(record.solver));
-      addText(row, "td", record.feasible ? publishedValue(record.objective) : "—");
-      fragment.append(row);
-    }
-    body.replaceChildren(fragment);
-    document.querySelector("#explorer-count").textContent = records.length + " of " + cases.length + " records";
-  };
-
-  const selectFromUrl = ({ reveal = false, focus = false } = {}) => {
-    const requested = new URL(window.location.href).searchParams.get("case");
-    const record = recordsByKey.get(requested);
-    currentKey = record ? requested : "";
-    panel.hidden = !record;
-    copyStatus.textContent = "";
-    for (const link of body.querySelectorAll("[data-case-key]")) {
-      if (link.dataset.caseKey === currentKey) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    }
-    if (!record) return;
-
-    const [verdict, summary] = caseOutcome(record);
-    heading.textContent = caseTitle(record);
-    const outcome = document.querySelector("#case-outcome");
-    outcome.textContent = verdict;
-    outcome.dataset.feasible = String(record.feasible);
-    document.querySelector("#case-summary").textContent = summary;
-    drawCaseStages(record);
-    document.querySelector("#case-identity").textContent = record.runId === record.caseId
-      ? "Case " + record.caseId : "Case " + record.caseId + " · Run " + record.runId;
-    const archive = "https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/results/published/";
-    document.querySelector("#case-evidence").href = archive + record.system + "/" + record.system +
-      ".jsonl#L" + record.sourceLine;
-    permalink.href = caseUrl(record);
-    if (reveal) panel.scrollIntoView({ block: "start" });
-    if (focus) heading.focus({ preventScroll: true });
-  };
-
-  document.querySelector("#results").addEventListener("click", (event) => {
-    const link = event.target.closest("a[data-case-key]");
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    caseOpener = link;
-    if (link.href !== window.location.href) history.pushState(null, "", link.href);
-    selectFromUrl({ reveal: true, focus: true });
-  });
-  document.querySelector("#case-close").addEventListener("click", () => {
-    const previouslySelected = currentKey;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("case");
-    url.hash = "explorer";
-    history.pushState(null, "", url);
-    selectFromUrl();
-    const links = [...body.querySelectorAll("[data-case-key]")];
-    const previous = links.find((link) => link.dataset.caseKey === previouslySelected);
-    (caseOpener?.isConnected ? caseOpener : previous || profile).focus();
-    caseOpener = null;
-  });
-  copy.addEventListener("click", async () => {
-    const copiedKey = currentKey;
-    try {
-      await navigator.clipboard.writeText(permalink.href);
-      if (currentKey === copiedKey) copyStatus.textContent = "Link copied.";
-    } catch {
-      if (currentKey === copiedKey) copyStatus.textContent = "Use the case permalink to share this record.";
-    }
-  });
-
-  filters.addEventListener("change", draw);
-  window.addEventListener("popstate", () => selectFromUrl({ reveal: window.location.hash === "#case-detail" }));
-  document.querySelector("#explorer").hidden = false;
-  draw();
-  selectFromUrl({ reveal: window.location.hash === "#case-detail" });
+if(document.querySelector("#replay-card")||document.querySelector("#campaign-interactive")){
+ loadCampaign().then(({cases})=>{
+  const hlrdCases=cases.filter(record=>record.system==="M2");
+  if(document.querySelector("#replay-card"))loadReplay(hlrdCases);
+  if(document.querySelector("#campaign-interactive"))drawCampaign(hlrdCases);
+ }).catch(error=>{
+  console.warn("Could not load campaign records.",error);
+  document.querySelector("#campaign-fallback")?.prepend("Interactive campaign unavailable. ");
+ });
 }
-
-fetch(new URL("./campaign.json", document.baseURI))
-  .then((response) => {
-    if (!response.ok) throw new Error("Campaign records unavailable");
-    return response.json();
-  })
-  .then(({ cases }) => {
-    const hlrdCases = cases.filter(record => record.system === "M2");
-    if (!hlrdCases.length) return;
-    loadReplay(hlrdCases);
-    drawCampaign(hlrdCases);
-    loadExplorer(hlrdCases);
-  })
-  .catch(error => {
-    console.warn("Could not load campaign records.", error);
-    document.querySelector("#campaign-fallback")?.prepend("Interactive campaign unavailable. ");
-  });
 
 const cardMotion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 for (const surface of document.querySelectorAll("[data-responsive-card]")) {
@@ -722,18 +598,29 @@ function showDisruptionComparison(section, nodes, baseline, disrupted) {
   field("body").hidden = false;
 }
 
-fetch(new URL("./mh1-comparison.json", document.baseURI))
-  .then(response => {
-    if (!response.ok) throw new Error("Comparison unavailable");
-    return response.json();
-  })
-  .then(({nodes: cities, cases}) => {
-    const nodes = new Map(cities.map(city => [city.id, city]));
-    const records = new Map(cases.map(record => [record.scenario, record]));
-    const baseline = records.get("relaxed_normal");
-    for (const [sectionId, scenario] of [["disruption", "hub_failure"], ["route-blockage", "route_blockage"]]) {
-      const disrupted = records.get(scenario);
-      if (baseline && disrupted) showDisruptionComparison(document.getElementById(sectionId), nodes, baseline, disrupted);
-    }
-  })
-  .catch(error => console.warn("Could not load the disruption comparisons.", error));
+const comparisonSelect=document.querySelector("#comparison-select");
+if(comparisonSelect){
+ const aliases=["disruption","route-blockage"];
+ function showSelected(scroll=false){
+  for(const id of aliases)document.getElementById(id).hidden=id!==comparisonSelect.value;
+  if(scroll)document.getElementById(comparisonSelect.value).scrollIntoView({block:"start"});
+ }
+ function fromHash(scroll=false){
+  const id=location.hash.slice(1);
+  if(aliases.includes(id)){comparisonSelect.value=id;showSelected(scroll);}
+  else if(id==="maharashtra")document.getElementById(id).open=true;
+ }
+ comparisonSelect.addEventListener("change",()=>{history.replaceState(null,"","#"+comparisonSelect.value);showSelected(true);});
+ window.addEventListener("hashchange",()=>fromHash(true));
+ fromHash();showSelected();
+ loadNetwork().then(({nodes:cities,cases})=>{
+  const nodes=new Map(cities.map(city=>[city.id,city]));
+  const records=new Map(cases.map(record=>[record.scenario,record]));
+  const baseline=records.get("relaxed_normal");
+  for(const [sectionId,scenario] of [["disruption","hub_failure"],["route-blockage","route_blockage"]]){
+   const disrupted=records.get(scenario);
+   if(baseline&&disrupted)showDisruptionComparison(document.getElementById(sectionId),nodes,baseline,disrupted);
+  }
+  if(aliases.includes(location.hash.slice(1)))showSelected(true);
+ }).catch(error=>console.warn("Could not load the disruption comparisons.",error));
+}

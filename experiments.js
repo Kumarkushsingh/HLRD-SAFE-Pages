@@ -1,8 +1,10 @@
+import {loadStudies} from "./research-data.js";
+import {svg} from "./research-ui.js";
 import {validateStudy,ablationSummary,branchName,branchDesc,names,fmt} from "./study-core.js";
 const $=id=>document.getElementById(id);
 const ns="http://www.w3.org/2000/svg";
 const element=(t,v)=>{let e=document.createElement(t);if(v!==undefined)e.textContent=v;return e;};
-function svg(t,attrs={},value){const e=document.createElementNS(ns,t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(value!==undefined)e.textContent=value;return e;}
+
 const chart=(label)=>svg("svg",{viewBox:"0 0 500 260",role:"img","aria-label":label});
 function cellRow(values){const tr=element("tr");for(const value of values)tr.append(element("td",value));return tr;}
 function selectPoint(W){$("demand-point").value=String(W);drawSensitivity();}
@@ -33,4 +35,4 @@ function drawAblation(){
  const selector=$("ab-candidate"),old=selector.value;selector.replaceChildren(...[...new Set(rows.map(r=>r.candidate))].map(v=>{const opt=element("option",v);opt.value=v;return opt;}));if([...selector.options].some(o=>o.value===old))selector.value=old;drawPair();
 }
 function drawPair(){$("ab-pair").replaceChildren(...data.ablation.filter(r=>r.candidate===$("ab-candidate").value).map(r=>cellRow([branchName(r.branch),r.math.replaceAll("_"," "),r.accepted?"Yes":"No",fmt(r.cvr),r.repairs,r.human_decision||"—"])));}
-try{const r=await fetch("./studies/evidence.json");if(!r.ok)throw Error("Data unavailable");data=validateStudy(await r.json());$("demand-point").addEventListener("change",drawSensitivity);$("ab-profile").addEventListener("change",drawAblation);$("ab-scenario").addEventListener("change",drawAblation);$("ab-candidate").addEventListener("change",drawPair);$("print-studies").addEventListener("click",()=>window.print());drawSensitivity();drawAblation();$("studies").hidden=false;$("study-load").hidden=true;}catch(e){console.error(e);$("study-load").textContent="Supporting study data unavailable or failed integrity validation. Retry the page or open the linked research release.";}
+try{data=await loadStudies();$("demand-point").addEventListener("change",drawSensitivity);$("ab-profile").addEventListener("change",drawAblation);$("ab-scenario").addEventListener("change",drawAblation);$("ab-candidate").addEventListener("change",drawPair);$("print-studies").addEventListener("click",()=>window.print());drawSensitivity();drawAblation();$("studies").hidden=false;$("study-load").hidden=true;}catch(e){console.error(e);$("study-load").textContent="Supporting study data unavailable or failed integrity validation. Retry the page or open the linked research release.";}

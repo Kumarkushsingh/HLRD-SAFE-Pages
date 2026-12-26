@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the verified multi-agent architecture and archived workflow evidence.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>Framework | HLRD-SAFE</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="stylesheet" href="./framework.css">
+  <link rel="stylesheet" href="./formulation-repair.css">
+  <script type="module" src="./framework.js"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./analytics.css">
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html" aria-current="page">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main"><div class="wrap page-intro"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><span>Framework</span></div><section class="research-hero"><div><p class="eyebrow"><span class="rule"></span>METHOD & VERIFICATION</p><h1>From request to verified solution.</h1><p class="hero-lead">Explore the architecture, inspect two real repair examples, and replay the archived M2 verification stages.</p></div></section></div>    <section class="section framework" id="framework" aria-labelledby="framework-title">
+      <div class="wrap">
+        <p class="eyebrow"><span class="rule"></span> THE FRAMEWORK</p>
+        <div class="section-head"><h2 id="framework-title">Explore the HLRD-SAFE framework</h2><p>Follow a planning request from grounded network data to an independently validated solution. See how clarification, verification and human review change the path.</p></div>
+        <div class="architecture-player" id="architecture-player" hidden>
+          <div class="architecture-toolbar">
+            <div class="architecture-heading">
+              <h3>Architecture overview</h3>
+              <p>Hover over or select a stage to inspect it.</p>
+            </div>
+            <label for="architecture-trace">Workflow path
+              <select id="architecture-trace">
+                <option value="approved">Approval and validated solution</option>
+                <option value="clarify">Clarification requested</option>
+                <option value="automatic">Automatic formulation repair</option>
+                <option value="human">Human-guided formulation revision</option>
+                <option value="code">Code check and repair</option>
+                <option value="stopped">Review rejection</option>
+              </select>
+            </label>
+          </div>
+          <div id="architecture-graph" class="architecture-graph" aria-label="HLRD-SAFE architecture">
+            <canvas id="architecture-wires" aria-hidden="true"></canvas>
+          </div>
+          <ul id="architecture-legend" class="architecture-legend" aria-label="Stage types"></ul>
+          <div class="architecture-footer">
+            <div class="architecture-inspect" aria-live="polite" aria-atomic="true">
+              <p id="architecture-kind"></p>
+              <h3 id="architecture-stage"></h3>
+              <p id="architecture-description"></p>
+              <p class="architecture-artifact"><strong>Produces</strong> <span id="architecture-output"></span></p>
+            </div>
+            <div class="architecture-playback">
+              <div class="architecture-controls" aria-label="Playback controls" role="group">
+                <button type="button" id="architecture-prev">Previous</button>
+                <button type="button" id="architecture-play">Play</button>
+                <button type="button" id="architecture-next">Next</button>
+              </div>
+              <progress id="architecture-progress" aria-label="Workflow playback progress"></progress>
+              <p id="architecture-position"></p>
+            </div>
+          </div>
+        </div>
+        <ol class="process" id="framework-summary">
+          <li><span class="step-icon" aria-hidden="true">≡</span><h3>Ground the request</h3><p>Extract the planning requirements, clarify ambiguities, and bind the demand, network, and scenario controls.</p></li>
+          <li><span class="step-icon" aria-hidden="true">∑</span><h3>Verify the formulation</h3><p>Generate the mathematical model and check its structure and semantics. Apply bounded repairs and require candidate-specific human approval in M2.</p></li>
+          <li><span class="step-icon" aria-hidden="true">&lt;/&gt;</span><h3>Check and execute code</h3><p>Generate solver code for the approved formulation, validate it, and run the qualified solver in a controlled environment.</p></li>
+          <li><span class="step-icon" aria-hidden="true">✓</span><h3>Validate and report</h3><p>Check numerical feasibility independently and retain the solution and evidence for inspection and replay.</p></li>
+        </ol>
+        <div class="section-links">
+          <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/figures/figure4_framework.pdf">Framework diagram (PDF)</a>
+          <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/DATA_AND_PROTOCOL.md">Data and experimental protocol</a>
+        </div>
+        <div class="repair-overview-heading">
+          <h3>Verification in practice</h3>
+          <p>See what the checks found and what changed in two archived M2 runs.</p>
+        </div>
+        <figure class="repair-example" id="formulation-repair" aria-labelledby="repair-title">
+          <header class="repair-header">
+            <p class="repair-case">Archived M2 run · MH1 · Standard operation</p>
+            <h3 id="repair-title">What happens when a formulation fails verification?</h3>
+            <p>A failed check sends the formulation for bounded repair and recheck. A candidate must pass verification and receive human approval before M2 generates solver code.</p>
+          </header>
+          <fieldset class="repair-viewer">
+            <legend class="sr-only">Access-route constraint walkthrough</legend>
+            <div class="repair-steps">
+              <label><input type="radio" name="formulation-repair-step" id="repair-generated" value="generated" checked><span>Generated candidate</span></label>
+              <label><input type="radio" name="formulation-repair-step" id="repair-finding" value="finding"><span>Verifier finding</span></label>
+              <label><input type="radio" name="formulation-repair-step" id="repair-recheck" value="recheck"><span>Repaired candidate and recheck</span></label>
+            </div>
+            <div class="repair-board">
+              <div class="repair-board-head">
+                <h4>Access-route consistency</h4>
+                <p class="repair-generated repair-status">Before verification</p>
+                <p class="repair-finding repair-status">Check failed</p>
+                <p class="repair-recheck repair-status">Check passed</p>
+              </div>
+              <div class="repair-equation">
+                <code>x_ik = sum over rho in P_k <mark class="repair-before">serving i</mark><mark class="repair-recheck">with i in rho</mark> of z_rho for every i,k in N with i != k</code>
+              </div>
+              <dl class="repair-symbols">
+                <div><dt><var>x<sub>ik</sub></var></dt><dd>Assign city <var>i</var> to hub <var>k</var></dd></div>
+                <div><dt><var>P<sub>k</sub></var></dt><dd>Access routes ending at hub <var>k</var></dd></div>
+                <div><dt><var>z<sub>ρ</sub></var></dt><dd>Select access route <var>ρ</var></dd></div>
+              </dl>
+            </div>
+            <div class="repair-explanation">
+              <p class="repair-check-id"><strong>Structural check</strong> <code>I2_ASSIGNMENT_ROUTE_EQUIVALENCE</code></p>
+              <p class="repair-generated">The candidate uses “serving i” to describe which routes count toward the assignment. The verifier checks whether that filter explicitly links the assignment to a selected route that covers the city.</p>
+              <p class="repair-finding">The verifier flagged the route filter. It could not establish that the assignment was linked to the selection of a grounded route ending at hub <var>k</var> and containing city <var>i</var>.</p>
+              <p class="repair-recheck">The repair replaced “serving i” with “with i in rho,” making membership explicit. The same check passed on re-verification, and the run passed solution validation after human approval.</p>
+            </div>
+          </fieldset>
+          <figcaption class="repair-foot">
+            <p>This figure isolates one check. The same repair attempt also addressed a separate variable-domain finding.</p>
+            <div class="repair-sources">
+              <a href="./analytics.html?case=MH1.standard.M2">Open the archived case</a>
+              <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/evidence/manifests/groups/M2_final_00.json">Evidence manifest</a>
+            </div>
+          </figcaption>
+        </figure>
+        <figure class="repair-example" id="code-repair" aria-labelledby="code-repair-title">
+          <header class="repair-header">
+            <p class="repair-case">Archived M2 run · MH16 · Route blockage</p>
+            <h3 id="code-repair-title">What happens when code fails verification?</h3>
+            <p>See how HLRD-SAFE checks that generated solver code preserves the route data for a blocked-link scenario.</p>
+          </header>
+          <fieldset class="repair-viewer">
+            <legend class="sr-only">Solver code verification walkthrough</legend>
+            <div class="repair-steps">
+              <label><input type="radio" name="code-repair-step" value="generated" checked><span>Generated code</span></label>
+              <label><input type="radio" name="code-repair-step" value="finding"><span>Verifier finding</span></label>
+              <label><input type="radio" name="code-repair-step" value="recheck"><span>Repaired code and recheck</span></label>
+            </div>
+            <div class="repair-board">
+              <div class="repair-board-head">
+                <h4>Eligible inter-hub routes</h4>
+                <p class="repair-generated repair-status">Before verification</p>
+                <p class="repair-finding repair-status">Code blocked before solving</p>
+                <p class="repair-recheck repair-status">Code checks passed</p>
+              </div>
+              <div class="repair-equation">
+                <code>Pi_kl = <mark class="repair-before">_tuple_map(Pi_kl_raw, 2, atoms)</mark><mark class="repair-recheck">context["Pi_kl"]</mark></code>
+              </div>
+              <p class="repair-context"><code>Pi_kl</code> lists eligible routes for each ordered hub pair. The verified scenario inputs already reflect the route blockage.</p>
+            </div>
+            <div class="repair-explanation">
+              <p class="repair-check-id"><strong>Static check</strong> <code>sparse_mapping_safety_check</code></p>
+              <p class="repair-generated">The generated code passes the eligible-route mapping through a helper before using it to build the model.</p>
+              <p class="repair-finding">The verifier could not establish that the helper preserved the verified mapping. It also flagged how the code read the route arcs. HLRD-SAFE withheld execution and requested a repair.</p>
+              <p class="repair-recheck">The repair reads the mapping directly from the verified context. The static and scenario-grounding checks passed on recheck. The solver returned an optimal solution, and independent solution validation passed.</p>
+            </div>
+          </fieldset>
+          <figcaption class="repair-foot">
+            <p>The excerpt shows one change. The repair also read the verified route arcs and subpath arcs directly.</p>
+            <div class="repair-sources">
+              <a href="./analytics.html?case=MH16.route_blockage.M2">Open the archived case</a>
+              <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/evidence/manifests/groups/M2_final_06.json">Evidence manifest</a>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="decisions wrap" aria-label="Planning decisions">
+      <article data-responsive-card>
+        <a class="decision-card" href="#case-study" data-demo-scenario="standard" data-demo-stage="solution">
+          <span class="decision-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="m5 7 7 5 7 5M5 17l7-5 7-5"/><circle cx="5" cy="7" r="2" fill="white"/><circle cx="5" cy="17" r="2" fill="white"/><circle cx="12" cy="12" r="2" fill="white"/><circle cx="19" cy="7" r="2" fill="white"/><circle cx="19" cy="17" r="2" fill="white"/></svg></span>
+          <h2>Choose where hubs open</h2>
+          <p>Set demand, hub count, and travel-time limits for the Maharashtra study network.</p>
+          <span class="decision-action">See a standard plan</span>
+        </a>
+      </article>
+      <article data-responsive-card>
+        <a class="decision-card" href="./lab.html#disruption">
+          <span class="decision-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h4l5-10h9m-4-3 4 3-4 3M12 17h9m-4-3 4 3-4 3M7 17l2 3"/></svg></span>
+          <h2>Test a disruption</h2>
+          <p>See how an unavailable hub or a blocked link changes the planning problem.</p>
+          <span class="decision-action">Compare networks</span>
+        </a>
+      </article>
+      <article data-responsive-card>
+        <a class="decision-card" href="#case-study" data-demo-scenario="standard" data-demo-stage="review">
+          <span class="decision-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H6V3h1zm7 0v5h4M9 14l2 2 4-4"/></svg></span>
+          <h2>Review the proposed plan</h2>
+          <p>Inspect the human approval and validation evidence behind a recorded result.</p>
+          <span class="decision-action">See the review decision</span>
+        </a>
+      </article>
+    </section>
+
+    <section class="section replay" id="case-study" aria-labelledby="replay-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="replay-title">Explore a freight plan<br>under disruption</h2>
+          <p>Switch between three recorded runs for the same Maharashtra profile, MH1. Inspect the review and solver outcome directly in your browser.</p>
+        </div>
+        <fieldset class="demo-scenarios" id="demo-scenarios" hidden>
+          <legend>Recorded scenario</legend>
+          <label><input type="radio" name="demo-scenario" value="standard" checked><span>Standard operation</span></label>
+          <label><input type="radio" name="demo-scenario" value="hub_failure"><span>Hub failure</span></label>
+          <label><input type="radio" name="demo-scenario" value="route_blockage"><span>Route blockage</span></label>
+        </fieldset>
+        <div class="replay-card" id="replay-card" hidden>
+          <div class="replay-steps" id="replay-steps" role="group" aria-label="Recorded workflow stages"></div>
+          <div class="replay-stage" aria-live="polite" aria-atomic="true">
+            <p id="replay-scenario" class="replay-scenario"></p>
+            <h3 id="replay-stage-title"></h3>
+            <p id="replay-stage-text"></p>
+            <dl id="replay-facts" class="replay-facts"></dl>
+          </div>
+          <div class="replay-footer">
+            <p>Objectives are in model cost units. Each scenario has its own constraints.</p>
+            <a id="replay-record" href="./analytics.html#cases">Open full case record</a>
+          </div>
+        </div>
+        <p id="replay-fallback">View the <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/results/published/M2/M2.jsonl">archived M2 records</a> for MH1 and the other study profiles.</p>
+      </div>
+    </section>
+
+  </main>
+  <footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
+</html>

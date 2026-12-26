@@ -6,6 +6,7 @@
 <title>Research Analytics | HLRD-SAFE</title>
 <link rel="stylesheet" href="./site.css"><script src="./theme.js"></script><link rel="stylesheet" href="./theme.css"><link rel="stylesheet" href="./analytics.css">
 <script type="module" src="./analytics.js"></script>
+<script type="module" src="./site.js"></script>
 <link rel="stylesheet" href="./research.css">
 <script defer src="./offline.js"></script>
 <link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
@@ -14,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="header shell-header"><div class="wrap header-inner">
 <a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
-<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./index.html#framework">Framework</a><a href="./analytics.html" aria-current="page">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./live.html">Live workspace</a></nav>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html">Framework</a><a href="./analytics.html" aria-current="page">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
 <div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
 </div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
 <main class="wrap analytics-main" id="main"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><span>Campaign</span></div>
@@ -30,6 +31,29 @@
 <div class="analysis-kpis" id="kpis"></div><div class="overview-bars" id="system-bars"></div>
 <div class="analytics-table-scroll"><table class="analytics-table" id="scenario-matrix"><caption class="sr-only">Feasible cases across systems and scenarios</caption><thead><tr><th scope="col">Scenario</th><th scope="col">M0</th><th scope="col">M1</th><th scope="col">M2</th></tr></thead><tbody></tbody></table></div>
 <p class="chart-note">M0 candidates stopped at formulation admission; M2 adds multiple workflow controls. This campaign compares whole systems, not isolated causal effects. Objective costs are only comparable when case assumptions are aligned.</p>
+</section>
+<section class="analytics-panel" id="objective-profile">      <div class="campaign-interactive" id="campaign-interactive" hidden>
+        <header class="campaign-banner">
+          <div><h3>Validated feasible solutions</h3><p id="campaign-scope"></p></div>
+          <p class="campaign-score" id="campaign-score"></p>
+        </header>
+        <div class="campaign-board">
+          <fieldset class="scenario-picker" id="campaign-scenario">
+            <legend class="sr-only">Campaign scenario</legend>
+            <label><input type="radio" name="campaign-scenario" value="standard" checked><span>Standard operation</span></label>
+            <label><input type="radio" name="campaign-scenario" value="hub_failure"><span>Hub failure</span></label>
+            <label><input type="radio" name="campaign-scenario" value="route_blockage"><span>Route blockage</span></label>
+          </fieldset>
+          <h3>Modeled objective by profile</h3>
+          <p class="chart-note">Model cost units. Select a profile to inspect its recorded result.</p>
+          <div id="campaign-chart" class="campaign-chart" role="group" aria-label="Modeled objective by profile"></div>
+          <div class="campaign-case-preview">
+            <div id="campaign-preview" aria-live="polite" aria-atomic="true"></div>
+            <a id="campaign-open" class="button primary" href="#cases">Inspect case evidence</a>
+          </div>
+        </div>
+      </div>
+      <p id="campaign-fallback"><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/results/published/M2/M2.jsonl">Open the archived HLRD-SAFE case records</a></p>
 </section>
 <section class="analytics-panel" id="profile-matrix" aria-labelledby="matrix-heading">
 <div class="overview-heading"><div><h2 id="matrix-heading">Profile matrix</h2><p class="chart-note">Explore every profile and scenario for one selected system. Select a cell to inspect its exact case record.</p></div><label class="inline-filter">System<select id="matrix-system"><option>M2</option><option>M1</option><option>M0</option></select></label></div>

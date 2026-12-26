@@ -66,3 +66,23 @@ section[id]{scroll-margin-top:92px}
 @media(max-width:440px){.shell-header .header-inner{width:calc(100% - 1.2rem);gap:.35rem}.shell-header .header-actions{gap:.3rem}.shell-header .brand-mark{width:29px;height:29px;margin-right:.32rem}.shell-header .identity{font-size:.96rem}.global-search,.shell-header .theme-toggle,.shell-icon{min-height:36px;padding:.42rem .49rem;font-size:.76rem}.launch-grid{grid-template-columns:1fr}.launch-card{min-height:0;padding:1rem}.hero-quick-stats{gap:.4rem}.home-hero .hero-photo{min-height:240px}.back-top{bottom:.75rem;right:.75rem}}
 @media(prefers-reduced-motion:reduce){.launch-card,.reading-progress::before{transition:none}.launch-card:hover{transform:none}}
 @media print{.shell-header,.back-top,#global-command,.breadcrumb,.offline-status{display:none!important}}
+/* Dedicated pages: consistent entry points, short landing page and stable deep links. */
+.launch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.page-intro .research-hero{padding-bottom:.5rem}
+.page-intro+.section{padding-top:1.1rem}
+.home-evidence{padding-top:0;padding-bottom:3rem}
+.home-evidence-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem}
+.home-evidence-grid .research-panel{margin:0}
+.home-evidence-grid .overview-bars{margin:.8rem 0}
+.topology-panel summary,.case-stage-expander summary{cursor:pointer;font-weight:750;color:var(--green)}
+.topology-panel .research-study{padding:1rem 0}
+.topology-panel .research-intro,.comparison-deck .disruption>.wrap{width:100%;max-width:100%}
+.comparison-deck .disruption{padding:1.2rem 0}
+.comparison-deck .disruption[hidden]{display:none!important}
+.case-stage-expander{margin:1rem 0}
+.case-stage-expander>div{margin:.75rem 0}
+#objective-profile .campaign-interactive{margin:1rem 0 0}
+#objective-profile .campaign-chart{min-width:0}
+@media(max-width:1100px){.shell-header nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--white);border-bottom:1px solid var(--line);padding:.65rem 1rem 1rem;box-shadow:var(--shadow);flex-direction:column;gap:.2rem;align-items:stretch}.shell-header[data-mobile-open=true] nav{display:flex}.shell-header nav a{padding:.75rem;font-size:.9rem}.shell-header .nav-toggle{display:inline-flex}}
+@media(max-width:800px){.launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-evidence-grid{grid-template-columns:minmax(0,1fr)}.comparison-deck .comparison-metrics{overflow:auto}.comparison-deck .comparison-metrics table{min-width:550px}}
+@media(max-width:440px){.launch-grid{grid-template-columns:1fr}}

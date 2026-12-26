@@ -42,13 +42,29 @@ try{
   });
   check(size.width<=size.viewport+2,label+" no horizontal page overflow: "+JSON.stringify(size));
  };
- await navigate("index.html","#campaign-interactive");
- await wait("#architecture-player");
+ await navigate("index.html","#overview-bars .overview-system:first-child");
  check(await page.locator("#overview-bars .overview-system").count()===3,"homepage system comparison");
- check(await page.locator(".launch-card").count()===4,"research tool integration");
+ check(await page.locator(".launch-card").count()===6,"research tool integration");
  await noOverflow("homepage desktop");await screenshot("desktop-home-light");
+ check(await page.locator("#architecture-player,#campaign-interactive,#explorer,#disruption").count()===0,"landing page contains no duplicated detailed tools");
+ await navigate("index.html#framework","#architecture-player");
+ check(page.url().includes("framework.html"),"legacy framework hash redirects");
  await page.locator("#architecture-next").click();
  check((await page.locator("#architecture-position").innerText()).length>0,"architecture player navigation");
+ await page.locator("#demo-scenarios input[value=hub_failure]").check();
+ check((await page.locator("#replay-scenario").innerText()).includes("Hub failure"),"relocated archived workflow replay");
+ await noOverflow("framework desktop");await screenshot("desktop-framework-light");
+ await navigate("index.html#reproduce","#sources");
+ check(page.url().includes("reproducibility.html"),"legacy reproducibility hash redirects");
+ await noOverflow("reproducibility desktop");await screenshot("desktop-reproducibility-light");
+ await navigate("index.html?case=MH16.route_blockage.M2#case-detail","#case-dialog");
+ check(page.url().includes("analytics.html")&&(await page.locator("#detail-title").innerText()).includes("MH16 · M2"),"legacy exact case permalink redirects");
+ await page.locator(".case-stage-expander summary").click();
+ await page.locator("#case-dialog .replay-steps button").nth(2).click();
+ check(await page.locator("#case-stage-detail a").getAttribute("href")==="./framework.html#code-repair","canonical case repair evidence link");
+ await page.locator("#close-dialog").click();
+ await wait("#campaign-interactive");
+ check(await page.locator("#campaign-chart .campaign-bar").count()===18,"relocated objective profile chart");
  await page.locator("#global-search").click();await wait("#global-command");
  await page.locator("#command-input").fill("MH1 M2 hub failure");
  await page.locator("#command-results a").filter({hasText:"MH1 · M2 · Hub failure"}).waitFor({state:"visible"});
@@ -85,16 +101,25 @@ try{
  await page.locator("#network-threshold").selectOption("20");check((await page.locator("#network-routes").innerText()).includes("No archived paths"),"route threshold filter");
  await page.locator("#lab-profile").selectOption("MH18");check((await page.locator("#profile-stats").innerText()).includes("150 t"),"formulation profile controls");
  await page.locator("#network").scrollIntoViewIfNeeded();await screenshot("desktop-network-dark");
+ await navigate("index.html#route-blockage","#route-blockage [data-comparison=cards] article:first-child");
+ check(page.url().includes("lab.html")&&await page.locator("#disruption").isHidden(),"legacy route blockage comparison redirects");
+ check(await page.locator("#route-blockage [data-comparison=cards] article").count()===2,"two archived comparison maps preserved");
+ await page.locator("#comparison-select").selectOption("disruption");
+ await wait("#disruption [data-comparison=cards] article:first-child");
+ check(await page.locator("#route-blockage").isHidden(),"single active side-by-side network comparison");
+ await page.locator("#maharashtra summary").click();check(await page.locator("#network-plot .city").count()===10,"original city topology retained");
+ await page.locator("#maharashtra summary").click();
+ await noOverflow("network comparisons desktop");await screenshot("desktop-network-comparison-dark");
  await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["index.html","#campaign-interactive"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#campaign-interactive"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["live.html","#download"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");

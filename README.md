@@ -4,6 +4,20 @@ Public static research demonstrator for **HLRD-SAFE**, by Kumar Kush Singh and R
 
 **Website:** https://kumarkushsingh.github.io/HLRD-SAFE-Pages/
 
+## Platform structure
+
+| Page | Purpose |
+| --- | --- |
+| `index.html` | Concise landing overview and research entry points |
+| `framework.html` | Interactive architecture, formulation/code repair, archived workflow replay |
+| `analytics.html` | Canonical campaign explorer, objective chart, all-system matrix, notebook and reports |
+| `experiments.html` | Supporting sensitivity and paired ablation |
+| `lab.html` | Mathematical guide, OD calculator, network explorer, selectable side-by-side comparisons and study topology |
+| `reproducibility.html` | Source files, release provenance, offline summary regeneration and citation |
+| `live.html` | Qualified local runner setup |
+
+Legacy homepage case permalinks and section hashes are mapped to their new locations by `legacy-links.js`. The shared `research-data.js` loader and `research-ui.js` rendering helpers reuse the pinned evidence across pages without separate copies.
+
 ## Features
 
 - Interactive framework architecture and formulation/code-repair walkthroughs.

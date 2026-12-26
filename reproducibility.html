@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pinned research release, original evidence, offline regeneration and citation metadata.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>Reproducibility | HLRD-SAFE</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./analytics.css">
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html" aria-current="page">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main"><div class="wrap page-intro"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><span>Reproducibility</span></div><section class="research-hero"><div><p class="eyebrow"><span class="rule"></span>OPEN RESEARCH</p><h1>Inspect, reproduce and cite.</h1><p class="hero-lead">Trace the public demonstration to the original release, regenerate archived summaries and prepare qualified fresh execution.</p></div></section></div><section class="section wrap" id="sources"><div class="section-head"><h2>Evidence and source data</h2><p>One pinned release supplies the campaign, network and supporting experiment projections used throughout the platform.</p></div><div class="research-panel"><div class="research-table-wrap"><table class="research-table"><thead><tr><th>Evidence</th><th>Data</th><th>Explore</th></tr></thead><tbody><tr><td>Campaign · 162 archived runs</td><td><a href="./campaign.json" download>Campaign JSON</a></td><td><a href="./analytics.html">Campaign analytics</a></td></tr><tr><td>MH1 reference and disruption plans</td><td><a href="./mh1-comparison.json" download>Network JSON</a></td><td><a href="./lab.html#network">Network lab</a></td></tr><tr><td>Demand sensitivity</td><td><a href="./studies/sensitivity.csv" download>Source CSV</a></td><td><a href="./experiments.html#sensitivity">Sensitivity</a></td></tr><tr><td>Paired ablation</td><td><a href="./studies/ablation.csv" download>Source CSV</a></td><td><a href="./experiments.html#ablation">Ablation</a></td></tr><tr><td>OD matrix</td><td><a href="./studies/demand.csv" download>Source CSV</a></td><td><a href="./lab.html#grounding">Demand grounding</a></td></tr></tbody></table></div><div class="research-links"><a class="button primary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Pinned research release</a><a class="button secondary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/DATA_AND_PROTOCOL.md">Data and protocol</a><a class="button secondary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/experiments/assurance/README.md">Verifier and Equation Firewall benchmarks</a></div><p class="callout">Archived results are not fresh executions. Whole-system comparisons are not isolated causal estimates, and the reconstructed relaxed-normal reference is distinct from standard operation. A fresh run requires the qualified environment and human review.</p></div></section>    <section class="section reproduction" id="reproduce" aria-labelledby="reproduce-title">
+      <div class="wrap">
+        <p class="eyebrow"><span class="rule"></span> REPRODUCIBILITY</p>
+        <div class="section-head"><h2 id="reproduce-title">Reproduction workflow</h2><p>Start from the pinned release. Regenerate summaries offline, audit archived evidence, or follow the reviewer guide for a fresh run.</p></div>
+        <div class="repro-grid">
+          <article>
+            <h3>Regenerate summaries offline</h3>
+            <p>From the root of the v0.1.1 source checkout, use Python 3.10 or later. This command uses retained records and runs without an API key, Docker, or Gurobi.</p>
+            <div class="command"><code>python reviewer.py offline</code><button class="copy" type="button" hidden>Copy</button></div>
+            <a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/PAPER_REPRODUCTION.md">Paper reproduction map</a>
+          </article>
+          <article>
+            <h3>Inspect or run a case</h3>
+            <p>Replay the saved numerical evidence with the pinned evidence bundle. For fresh execution, follow the documented Python 3.12, Docker, provider, and Gurobi licence setup.</p>
+            <div class="repro-links"><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/REPRODUCIBILITY.md">Evidence replay guide</a><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/docs/REVIEWER_GUIDE.md">Fresh execution guide</a></div>
+          </article>
+        </div>
+        <div class="cite">
+          <div><h3>Cite the research software</h3><p>Singh, K. K. HLRD-SAFE Research (v0.1.1) [Research software].</p></div>
+          <a class="button secondary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/CITATION.cff">Citation metadata</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="workspace" aria-labelledby="workspace-title">
+      <div class="runner-setup workspace-callout" id="download">
+        <div>
+          <h2 id="workspace-title">Run your own planning case</h2>
+          <p>Change planning values and follow verification and review in the local workspace.</p>
+        </div>
+        <a class="button primary" href="./live.html">Go to Live Workspace</a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
+</html>

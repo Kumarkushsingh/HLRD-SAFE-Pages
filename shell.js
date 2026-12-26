@@ -2,7 +2,7 @@
 (() => {
  const pages=[
   {label:"Research overview",detail:"Framework, evidence and research release",url:"./index.html",keywords:"home overview framework paper"},
-  {label:"Framework walkthrough",detail:"Interactive multi-agent architecture",url:"./index.html#framework",keywords:"architecture agents verification repair"},
+  {label:"Framework walkthrough",detail:"Interactive multi-agent architecture",url:"./framework.html",keywords:"architecture agents verification repair"},
   {label:"Campaign analytics",detail:"162 archived system runs",url:"./analytics.html",keywords:"campaign results cases dashboard report"},
   {label:"Demand sensitivity",detail:"Five archived supporting runs",url:"./experiments.html#sensitivity",keywords:"demand cost fleet results"},
   {label:"Paired formulation ablation",detail:"27 paired sets and 135 branch evaluations",url:"./experiments.html#ablation",keywords:"ablation A0 A1 A2 A3 mathematical acceptance"},
@@ -10,7 +10,7 @@
   {label:"Network explorer",detail:"Archived MH1 disruption plans",url:"./lab.html#network",keywords:"network map hubs route blockage freight"},
   {label:"Live workspace",detail:"Local reviewer setup and execution guide",url:"./live.html",keywords:"run solver gurobi provider local"},
   {label:"Research notebook",detail:"Saved cases on this device",url:"./analytics.html#saved-cases",keywords:"saved bookmark notebook"},
-  {label:"Reproduce the research",detail:"Pinned release and offline reproduction",url:"./index.html#reproduce",keywords:"reproduce source citation"}
+  {label:"Reproduce the research",detail:"Pinned release and offline reproduction",url:"./reproducibility.html",keywords:"reproduce source citation"}
  ];
  const $=id=>document.getElementById(id);
  const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -24,15 +24,15 @@
  let archive=[],loaded=false,source;
  async function loadCases(){
   if(loaded)return;loaded=true;
-  try{const r=await fetch("./campaign.json");if(!r.ok)throw Error("Unavailable");
-   const {cases}=await r.json();if(!Array.isArray(cases))throw Error("Invalid archive");
-   archive=cases.map(c=>({label:c.profile+" · "+c.system+" · "+scenario[c.scenario],detail:c.feasible?"Validated feasible":"No validated solution",url:"./analytics.html?case="+encodeURIComponent([c.profile,c.scenario,c.system].join(".")),keywords:c.caseId+" "+c.runId+" "+c.scenario+" "+c.profile+" "+c.system}));
+  try{const {loadCampaign,caseURL}=await import("./research-data.js");
+   const {cases}=await loadCampaign();
+   archive=cases.map(c=>({label:c.profile+" · "+c.system+" · "+scenario[c.scenario],detail:c.feasible?"Validated feasible":"No validated solution",url:caseURL(c).href,keywords:c.caseId+" "+c.runId+" "+c.scenario+" "+c.profile+" "+c.system}));
   }catch{}finally{if(panel?.open)draw();}
  }
  function navOpen(open){header.dataset.mobileOpen=String(open);toggle?.setAttribute("aria-expanded",String(open));}
  toggle?.addEventListener("click",()=>navOpen(header.dataset.mobileOpen!=="true"));
  nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>navOpen(false)));
- window.addEventListener("resize",()=>{if(innerWidth>920)navOpen(false);});
+ window.addEventListener("resize",()=>{if(innerWidth>1100)navOpen(false);});
  function draw(){
   const q=$("command-input").value.trim().toLowerCase(),tokens=q.split(/\s+/).filter(Boolean);
   const items=q?[...pages,...archive].filter(item=>tokens.every(t=>(item.label+" "+item.detail+" "+item.keywords).toLowerCase().includes(t))).slice(0,18):pages.slice(0,8);

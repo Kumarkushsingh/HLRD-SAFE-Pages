@@ -1,6 +1,9 @@
+import {loadCampaign,caseURL} from "./research-data.js";
+import {element as el, renderSystemBars} from "./research-ui.js";
+import {drawCaseStages} from "./site.js";
 import {systems,names,scenarios,key,outcome,number,label,validateCampaign,filtered,summary,csv} from "./analytics-core.js";
 const $=id=>document.getElementById(id);
-const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+
 const fields=["search","system","profile","scenario","outcome","sort"];
 const pageSize=18;
 let data,records=[],page=0,selected=new Map(),opener,activeCase;
@@ -8,7 +11,7 @@ const SAVED_KEY="hlrd-safe-notebook-v1";
 let saved=new Set();
 try { const value=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]"); if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,162)); } catch {}
 function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify([...saved]));return true;}catch{return false;}}
-function caseLink(r){const url=new URL("./analytics.html",location.href);url.searchParams.set("case",key(r));return url;}
+const caseLink=caseURL;
 function drawSaved(){
  const list=$("saved-list");list.replaceChildren();const rows=data.cases.filter(r=>saved.has(key(r)));
  $("clear-saved").disabled=!rows.length;
@@ -40,7 +43,7 @@ function renderOverview(){
  const totals=summary(subset),pass=totals.reduce((n,r)=>n+r.passed,0);
  const stats=[["Archived runs",subset.length],["Evaluated systems",new Set(subset.map(r=>r.system)).size],["Study profiles",new Set(subset.map(r=>r.profile)).size],["Validated solutions",pass]];
  $("kpis").replaceChildren(...stats.map(([k,v])=>{const a=el("article");a.append(el("span",k),el("strong",v));return a;}));
- $("system-bars").replaceChildren(...totals.map(r=>{const a=el("article",undefined,"overview-system"),t=el("div",undefined,"analytics-track"),f=el("span");f.dataset.system=r.system;f.style.width=r.rate+"%";t.append(f);a.append(el("h4",r.system+" · "+names[r.system]),el("strong",r.rate.toFixed(1)+"%"),t,el("p",r.passed+" / "+r.total+" validated feasible","chart-note"));return a;}));
+ renderSystemBars($("system-bars"),subset);
  const tbody=$("scenario-matrix").tBodies[0];tbody.replaceChildren();
  for(const sc of Object.keys(scenarios)){if($("chart-scenario").value&&sc!==$("chart-scenario").value)continue;const tr=el("tr");const th=el("th",scenarios[sc]);th.scope="row";tr.append(th);for(const s of summary(data.cases.filter(r=>r.scenario===sc)))tr.append(el("td",s.passed+" / "+s.total+" ("+s.rate.toFixed(1)+"%)"));tbody.append(tr);}
 }
@@ -48,7 +51,7 @@ function openCase(r,button){
  opener=button;activeCase=r;$("detail-title").textContent=title(r);
  $("save-case").textContent=saved.has(key(r))?"Remove saved case":"Save case";
  $("detail-feedback").textContent="";const network=$("case-network");network.hidden=!(r.system==="M2"&&r.profile==="MH1"&&r.scenario!=="standard");network.href="./lab.html?scenario="+encodeURIComponent(r.scenario)+"#network";
- const fragment=document.createDocumentFragment();fragment.append(el("p",outcome(r)),facts(r),linkFor(r));$("detail-content").replaceChildren(fragment);const url=new URL(location.href);url.searchParams.set("case",key(r));history.replaceState(null,"",url);if(!dialog.open)dialog.showModal();
+ const fragment=document.createDocumentFragment();const stages=el("details",undefined,"case-stage-expander"),stageBox=el("div");stages.append(el("summary","Inspect verification stages"),stageBox);drawCaseStages(r,stageBox);fragment.append(el("p",outcome(r)),facts(r),stages,linkFor(r));$("detail-content").replaceChildren(fragment);const url=new URL(location.href);url.searchParams.set("case",key(r));history.replaceState(null,"",url);if(!dialog.open)dialog.showModal();
 }
 function drawTable(){
  const body=$("records");body.replaceChildren();
@@ -134,8 +137,7 @@ function bind(){
 }
 async function init(){
  try{
-  const response=await fetch("./campaign.json");if(!response.ok)throw Error("HTTP "+response.status);
-  data=validateCampaign(await response.json());
+  data=await loadCampaign();
   $("release-label").textContent=data.release;
   for(const p of [...new Set(data.cases.map(r=>r.profile))].sort((a,b)=>+a.slice(2)-+b.slice(2)))$("profile").append(el("option",p));
   const params=new URLSearchParams(location.search);for(const id of fields){const value=params.get(id);if(value!==null&&($(id).tagName==="INPUT"||Array.from($(id).options).some(o=>o.value===value)))$(id).value=value;}
