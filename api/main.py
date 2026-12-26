@@ -8,6 +8,7 @@ import os
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from .experiments import router as workspace_router
 
 ROOT = Path(__file__).resolve().parent.parent
 RELEASE = "v0.1.1"
@@ -54,20 +55,27 @@ CASE_INDEX = {case_key(r): r for r in CASES}
 
 app = FastAPI(
     title="HLRD-SAFE Research API", version="1.0.0",
-    description="Read-only access to archived HLRD-SAFE v0.1.1 experimental evidence. No live LLM, Gurobi, execution, uploads or account storage. Objectives are model cost units; compare only aligned assumptions.",
+    description="Read-only access to archived HLRD-SAFE v0.1.1 experimental evidence. No live LLM, Gurobi or execution. Optional private saved experiment configurations are separate from archived evidence. Objectives are model cost units; compare only aligned assumptions.",
     docs_url="/docs", redoc_url="/redoc",
 )
 origins = ["https://hlrd-safe.onrender.com", "https://kumarkushsingh.github.io"]
 extra = [o.strip() for o in os.getenv("HLRD_ALLOWED_ORIGINS", "").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins + extra, allow_methods=["GET", "HEAD", "OPTIONS"], allow_headers=["Accept"], allow_credentials=False)
+app.add_middleware(CORSMiddleware, allow_origins=origins + extra, allow_methods=["GET", "HEAD", "OPTIONS", "PUT", "DELETE"], allow_headers=["Accept", "Authorization", "Content-Type"], allow_credentials=False)
+
+app.include_router(workspace_router)
 
 @app.middleware("http")
 async def response_headers(request: Request, call_next):
+    if request.url.path.startswith("/v1/workspace/") and request.method == "PUT":
+        # The only write body is a small validated draft. Reject missing/oversized length.
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or int(length) > 16384:
+            return JSONResponse({"detail": "Draft body exceeds the supported size or lacks Content-Length."}, status_code=413, headers={"Cache-Control": "no-store"})
     result = await call_next(request)
     result.headers["X-Content-Type-Options"] = "nosniff"
     result.headers["Referrer-Policy"] = "no-referrer"
     result.headers["X-Frame-Options"] = "DENY"
-    result.headers["Cache-Control"] = "no-store" if request.url.path == "/healthz" or result.status_code >= 400 else "public, max-age=300"
+    result.headers["Cache-Control"] = "no-store" if request.url.path == "/healthz" or request.url.path.startswith("/v1/workspace/") or result.status_code >= 400 else "public, max-age=300"
     return result
 
 @app.get("/", tags=["Service"])

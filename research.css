@@ -73,3 +73,10 @@
 .api-response {background:var(--paper);border:1px solid var(--line);border-radius:9px;max-height:32rem;overflow:auto;padding:1rem;font-size:.82rem;line-height:1.6;color:var(--ink);white-space:pre;tab-size:2}
 #api-result-status {margin-top:1rem}
 #api-filters[hidden] {display:none}
+.notebook-label {display:block;font-weight:700;margin:.6rem 0}
+#draft-notes {display:block;width:100%;resize:vertical;padding:.8rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}
+.notebook-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.85rem;margin-top:1rem}
+.notebook-card {border:1px solid var(--line);border-radius:10px;padding:1rem;background:var(--paper);overflow-wrap:anywhere}
+.notebook-card h3 {margin-top:0}
+.notebook-notes {white-space:pre-wrap}
+#draft-status,#cloud-status {margin-top:1rem}

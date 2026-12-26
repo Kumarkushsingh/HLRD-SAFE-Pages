@@ -143,16 +143,41 @@ try{
  await navigate("api.html","#api-form");
  await page.locator("#api-source").selectOption("archive");
  await context.unroute("https://hlrd-safe-api.onrender.com/**");
+ await navigate("notebook.html","#notebook-form");
+ await page.locator("#draft-title").fill("Browser test draft");
+ await page.locator("#draft-profile").selectOption("MH18");
+ check((await page.locator("#draft-controls").innerText()).includes("150"),"notebook profile grounding");
+ await page.getByRole("button",{name:"Save on this device"}).click();
+ check((await page.locator("#draft-list").innerText()).includes("Browser test draft"),"notebook saves device draft");
+ await navigate("notebook.html","#notebook-form");
+ check((await page.locator("#draft-list").innerText()).includes("Browser test draft"),"notebook device draft persists");
+ check(await page.locator("#draft-cloud-save").isDisabled(),"cloud locked by default");
+ await context.route("https://hlrd-safe-api.onrender.com/v1/workspace/**",async route=>{
+  const req=route.request();const auth=req.headers()["authorization"];
+  if(auth!=="Bearer browser-fixture-key-not-for-production-use")return route.fulfill({status:401,json:{detail:"Unauthorized"},headers:{"access-control-allow-origin":"*"}});
+  if(req.method()==="GET")return route.fulfill({json:{total:0,records:[]},headers:{"access-control-allow-origin":"*"}});
+  const data=req.postDataJSON();return route.fulfill({json:{...data,id:req.url().split("/").pop(),status:"draft",updated_at:"2026-12-26T00:00:00Z"},headers:{"access-control-allow-origin":"*"}});
+ });
+ await page.locator("#cloud-key").fill("browser-fixture-key-not-for-production-use");
+ await page.locator("#cloud-unlock").click();
+ await page.waitForFunction(()=>document.querySelector("#cloud-status").textContent.includes("Unlocked"));
+ await page.locator("#draft-title").fill("Cloud fixture");
+ await page.locator("#draft-cloud-save").click();
+ await page.waitForFunction(()=>document.querySelector("#draft-status").textContent.includes("Saved to private cloud"));
+ check((await page.locator("#draft-list").innerText()).includes("Cloud fixture"),"notebook cloud save fixture");
+ await page.locator("#cloud-lock").click();check(!(await page.locator("#draft-list").innerText()).includes("Cloud fixture"),"locking clears cloud records");
+ await context.unroute("https://hlrd-safe-api.onrender.com/v1/workspace/**");
+ await noOverflow("notebook desktop");await screenshot("desktop-notebook-dark");
  await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["index.html","#overview-bars .overview-system:first-child"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");
