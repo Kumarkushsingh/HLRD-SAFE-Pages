@@ -29,7 +29,19 @@ try{
  const wait=async(selector)=>page.locator(selector).waitFor({state:"visible",timeout:15000});
  const navigate=async(url,selector)=>{await page.goto(base+url,{waitUntil:"networkidle"});if(selector)await wait(selector);};
  const screenshot=async(name)=>page.screenshot({path:resolve(output,name+".png"),fullPage:false,animations:"disabled"});
- const noOverflow=async(label)=>check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+" no horizontal page overflow");
+ const noOverflow=async(label)=>{
+  const size=await page.evaluate(()=>{
+   const width=document.documentElement.scrollWidth;
+   const offenders=width>innerWidth+2?[...document.querySelectorAll("body *")].filter(el=>{
+     const r=el.getBoundingClientRect();
+     if(!r.width||r.right<=innerWidth+2)return false;
+     for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX))return false;
+     return true;
+   }).slice(0,12).map(el=>({tag:el.tagName,id:el.id,className:el.getAttribute("class"),right:Math.round(el.getBoundingClientRect().right)})):[];
+   return {width,viewport:innerWidth,offenders};
+  });
+  check(size.width<=size.viewport+2,label+" no horizontal page overflow: "+JSON.stringify(size));
+ };
  await navigate("index.html","#campaign-interactive");
  await wait("#architecture-player");
  check(await page.locator("#overview-bars .overview-system").count()===3,"homepage system comparison");

@@ -87,3 +87,11 @@ dialog::backdrop {background:#071b20a8;}
 .detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line)}
 .detail-actions span{font-size:.82rem;color:var(--body)}
 @media(max-width:760px){.saved-grid{grid-template-columns:1fr}.profile-matrix td{padding:.3rem}.matrix-cell{padding:.45rem;min-width:110px}}
+@media print {
+ #print-content .print-evidence{break-before:page}
+ #print-content .print-case{break-inside:avoid;margin:0 0 5mm}
+ #print-content .print-evidence h2,#print-content .print-case h3{break-after:avoid}
+ #print-content .print-case .case-facts{gap:2mm;margin:2mm 0}
+ #print-content .print-case .case-facts>div{padding:2mm;break-inside:avoid}
+ #print-content .print-case p{overflow-wrap:anywhere}
+}

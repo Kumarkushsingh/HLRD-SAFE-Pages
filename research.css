@@ -57,3 +57,14 @@
 .runner-state strong{display:block;margin-bottom:.4rem}
 @media(max-width:800px){.lab-grid{grid-template-columns:1fr}.research-main{width:calc(100% - 1.5rem)}.research-hero{padding-top:1.8rem}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.study-bar{grid-template-columns:44px 1fr 1fr;gap:.4rem}}
 @media print {.research-panel{box-shadow:none;break-inside:avoid}.chart-wrap{print-color-adjust:exact}.research-panel button,.research-filter,.research-links,.offline-status{display:none!important}}
+
+/* Constrain intrinsic widths on narrow viewports; tables retain their own scroll area. */
+.research-main,.research-panel,.lab-grid>*,.chart-wrap,.research-table-wrap,.overview-heading>div{min-width:0;max-width:100%}
+.research-filter label{min-width:0;max-width:100%;flex:1 1 145px}
+.research-filter :is(select,input){min-width:0}
+#sensitivity-detail,.research-panel .detail-link,.study-bar>div{overflow-wrap:anywhere}
+.study-bar>div{min-width:0}
+@media(max-width:800px){
+  .lab-grid{grid-template-columns:minmax(0,1fr)}
+  .study-bar{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
+}

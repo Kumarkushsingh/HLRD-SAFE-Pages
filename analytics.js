@@ -108,7 +108,11 @@ function buildPrint(){
  const totals=summary(records);out.append(el("h2","Validated feasible solutions"),el("p",totals.map(r=>r.system+": "+r.passed+"/"+r.total).join(" · ")),printCharts(records));
  const table=el("table"),head=el("thead"),hr=el("tr");for(const h of ["Profile","System","Scenario","Outcome","Objective","Solver","Validation","Code repairs","Source line"])hr.append(el("th",h));head.append(hr);table.append(head);const body=el("tbody");
  for(const r of records){const tr=el("tr");for(const v of [r.profile,r.system,scenarios[r.scenario],outcome(r),number(r.objective),label(r.solver),label(r.validation),r.code==="NOT_RUN"?"—":r.codeRepairs,r.sourceLine])tr.append(el("td",v));body.append(tr);}table.append(body);out.append(table,el("p","Source: github.com/Kumarkushsingh/HLRD-SAFE-Research · release "+data.release));
- if(selected.size){out.append(el("h2","Selected case evidence"));for(const r of selected.values())out.append(el("h3",title(r)),facts(r),el("p",evidence(r)));}
+ if(selected.size){
+  const section=el("section");section.className="print-evidence";section.append(el("h2","Selected case evidence"));
+  for(const r of selected.values()){const card=el("article");card.className="print-case";card.append(el("h3",title(r)),facts(r),el("p",evidence(r)));section.append(card);}
+  out.append(section);
+ }
 }
 function bind(){
  for(const id of fields)$(id).addEventListener(id==="search"?"input":"change",refresh);
