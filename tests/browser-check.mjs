@@ -110,16 +110,49 @@ try{
  await page.locator("#maharashtra summary").click();check(await page.locator("#network-plot .city").count()===10,"original city topology retained");
  await page.locator("#maharashtra summary").click();
  await noOverflow("network comparisons desktop");await screenshot("desktop-network-comparison-dark");
+ await context.route("https://hlrd-safe-api.onrender.com/**",async route=>{
+  const url=new URL(route.request().url());
+  const campaign=JSON.parse(await readFile(resolve(root,"campaign.json"),"utf8"));
+  let data;
+  if(url.pathname==="/healthz")data={status:"ok",release:"v0.1.1",mode:"archived-read-only",validated_at_startup:true};
+  else if(url.pathname==="/v1/cases"){const rows=campaign.cases.filter(r=>r.system===url.searchParams.get("system")&&r.scenario===url.searchParams.get("scenario"));data={total:rows.length,cases:rows.slice(0,5)};}
+  else if(url.pathname==="/v1/campaign")data=campaign;
+  else return route.abort();
+  await route.fulfill({json:data,headers:{"access-control-allow-origin":"*"}});
+ });
+ await navigate("api.html","#api-form");
+ await page.locator("#api-check").click();
+ await page.waitForFunction(()=>document.querySelector("#api-health").textContent.includes("Connected"));
+ check(true,"API explorer health fixture");
+ await page.locator("#api-endpoint").selectOption("/v1/cases");
+ await page.locator("#api-system").selectOption("M2");
+ await page.locator("#api-scenario").selectOption("hub_failure");
+ await page.locator("#api-send").click();
+ await page.waitForFunction(()=>document.querySelector("#api-result-status").textContent.includes("Request succeeded"));
+ check(JSON.parse(await page.locator("#api-response").innerText()).total===18,"API explorer filtered fixture");
+ await noOverflow("API desktop");await screenshot("desktop-api-dark");
+ await page.locator("#api-source").selectOption("api");
+ await navigate("analytics.html","#dashboard");
+ await page.waitForFunction(()=>document.querySelector(".evidence-source")?.textContent.includes("API archive"));
+ check(true,"opt-in API archive source fixture");
+ await context.unroute("https://hlrd-safe-api.onrender.com/**");
+ await context.route("https://hlrd-safe-api.onrender.com/**",route=>route.abort());
+ await navigate("analytics.html","#dashboard");
+ await page.waitForFunction(()=>document.querySelector(".evidence-source")?.textContent.includes("local archive fallback"));
+ check(true,"API failure recovers with bundled archive");
+ await navigate("api.html","#api-form");
+ await page.locator("#api-source").selectOption("archive");
+ await context.unroute("https://hlrd-safe-api.onrender.com/**");
  await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["index.html","#overview-bars .overview-system:first-child"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");

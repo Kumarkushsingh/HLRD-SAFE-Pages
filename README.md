@@ -81,3 +81,13 @@ npm install --no-save --package-lock=false playwright@1.51.1
 npx playwright install --with-deps chromium
 node tests/browser-check.mjs
 ```
+
+### Versioned read-only research API
+The research service is separate from the static site and local execution runner. Install and launch locally:
+```sh
+pip install -r api/requirements.txt
+uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+See the OpenAPI interface at `/docs`, startup validation at `/healthz`, and archive counts and SHA-256 digests at `/v1/manifest`.
+Endpoints include `/v1/campaign`, `/v1/cases?system=M2&scenario=hub_failure&limit=5`, exact cases by profile.scenario.system, `/v1/summary`, `/v1/profiles`, `/v1/network`, and `/v1/studies` (including named subsets). All records are read-only archived v0.1.1 evidence, not fresh optimization output. The API does not need a database, provider keys, or Gurobi.
+The hosted API explorer is linked on Reproducibility. The bundled archive remains the default to preserve instant and offline access. Users can opt in to API-first reads with automatic fallback; the free hosting instance may have a cold start. Explicit API requests wait up to 65 seconds. CORS allows the two public site origins; local development can configure `HLRD_ALLOWED_ORIGINS` with a comma-separated list of exact origins.

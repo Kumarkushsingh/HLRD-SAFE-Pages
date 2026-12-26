@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Query the versioned HLRD-SAFE research archive.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>Research API | HLRD-SAFE</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./analytics.css">
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
+<script type="module" src="./api.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main" class="wrap research-main">
+<div class="page-intro"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><a href="./reproducibility.html">Reproducibility</a><span aria-hidden="true">/</span><span>API</span></div></div>
+<section class="research-hero"><div><p class="eyebrow"><span class="rule"></span>RESEARCH API · V1</p><h1>Query the evidence.</h1><p class="hero-lead">Explore the versioned, read-only research service. Every response refers to archived results, not a new optimization run.</p></div></section>
+<div class="lab-grid"><section class="research-panel"><h2>Service connection</h2><p id="api-health" role="status">Not checked yet.</p><div class="research-links"><button class="button primary" id="api-check">Check connection</button><a class="button secondary" href="https://hlrd-safe-api.onrender.com/docs" target="_blank" rel="noopener noreferrer">Open API documentation</a></div><p class="chart-help">The free service may take about a minute to wake up after inactivity. No request is sent until you choose to connect.</p></section>
+<section class="research-panel"><h2>Evidence source</h2><p>Use the bundled archive for instant and offline access, or prefer the API on research pages with automatic archive fallback.</p><div class="research-filter"><label>Data preference<select id="api-source"><option value="archive">Bundled archive (default)</option><option value="api">Prefer remote API</option></select></label></div><p id="api-preference" role="status">Preference applies to your browser only.</p></section></div>
+<section class="research-panel"><h2>Request builder</h2><p>Choose an endpoint and inspect the actual JSON response from the research service.</p>
+<form id="api-form"><div class="research-filter"><label>Endpoint<select id="api-endpoint"><option value="/v1/manifest">Release manifest</option><option value="/v1/cases">Filtered campaign cases</option><option value="/v1/summary">Campaign summary</option><option value="/v1/profiles">Profile controls</option><option value="/v1/cases/MH1.standard.M2">Exact example · MH1 standard M2</option><option value="/v1/network">MH1 network evidence</option><option value="/v1/studies/sensitivity">Demand sensitivity</option><option value="/v1/studies/ablation">Paired ablation</option><option value="/v1/studies/demand">OD demand matrix</option><option value="/v1/campaign">Full campaign</option></select></label></div>
+<div id="api-filters" hidden><div class="research-filter"><label>System<select id="api-system"><option value="">All systems</option><option>M0</option><option>M1</option><option>M2</option></select></label><label>Profile<select id="api-profile"><option value="">All profiles</option></select></label><label>Scenario<select id="api-scenario"><option value="">All scenarios</option><option value="standard">Standard</option><option value="hub_failure">Hub failure</option><option value="route_blockage">Route blockage</option></select></label><label>Outcome<select id="api-feasible"><option value="">All outcomes</option><option value="true">Validated feasible</option><option value="false">Not validated feasible</option></select></label><label>Limit<input id="api-limit" type="number" min="1" max="162" value="5" required></label><label>Offset<input id="api-offset" type="number" min="0" max="162" value="0" required></label></div></div>
+<p class="api-request"><strong>GET</strong> <code id="api-url"></code></p><div class="research-links"><button class="button primary" id="api-send" type="submit">Send request</button><button class="button secondary" id="api-copy" type="button" disabled>Copy JSON</button></div></form>
+<p id="api-result-status" role="status">No request sent.</p><pre class="api-response" id="api-response" tabindex="0" aria-label="JSON response">Response appears here.</pre></section>
+<p class="callout">The API does not run a solver or LLM, store accounts or expose private credentials. Archived campaign comparisons are not isolated causal effects. For qualified fresh execution, use the <a href="./live.html">local workspace</a>.</p>
+</main>  <footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
+</html>

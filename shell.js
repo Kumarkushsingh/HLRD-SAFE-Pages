@@ -10,6 +10,7 @@
   {label:"Network explorer",detail:"Archived MH1 disruption plans",url:"./lab.html#network",keywords:"network map hubs route blockage freight"},
   {label:"Live workspace",detail:"Local reviewer setup and execution guide",url:"./live.html",keywords:"run solver gurobi provider local"},
   {label:"Research notebook",detail:"Saved cases on this device",url:"./analytics.html#saved-cases",keywords:"saved bookmark notebook"},
+  {label:"Research API",detail:"Versioned queries, release manifest and API documentation",url:"./api.html",keywords:"API backend JSON endpoint"},
   {label:"Reproduce the research",detail:"Pinned release and offline reproduction",url:"./reproducibility.html",keywords:"reproduce source citation"}
  ];
  const $=id=>document.getElementById(id);

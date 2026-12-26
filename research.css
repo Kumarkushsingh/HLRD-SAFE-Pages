@@ -68,3 +68,8 @@
   .lab-grid{grid-template-columns:minmax(0,1fr)}
   .study-bar{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
 }
+.api-request {overflow-wrap:anywhere;background:var(--subtle);border-radius:8px;padding:.8rem;font-size:.88rem}
+.api-request strong {color:var(--green);margin-right:.5rem}
+.api-response {background:var(--paper);border:1px solid var(--line);border-radius:9px;max-height:32rem;overflow:auto;padding:1rem;font-size:.82rem;line-height:1.6;color:var(--ink);white-space:pre;tab-size:2}
+#api-result-status {margin-top:1rem}
+#api-filters[hidden] {display:none}
