@@ -168,16 +168,33 @@ try{
  await page.locator("#cloud-lock").click();check(!(await page.locator("#draft-list").innerText()).includes("Cloud fixture"),"locking clears cloud records");
  await context.unroute("https://hlrd-safe-api.onrender.com/v1/workspace/**");
  await noOverflow("notebook desktop");await screenshot("desktop-notebook-dark");
+ await navigate("planner.html","#plan-a");
+ await page.waitForFunction(()=>document.querySelector("#planner-state").textContent.includes("Archive loaded"));
+ check((await page.locator("#compare-plans").innerText()).includes("Validated feasible"),"planner exact-profile archive lookup");
+ await page.locator("#a-W").fill("175");
+ check((await page.locator("#plan-a").innerText()).includes("no frozen profile"),"custom input excludes archived objective");
+ check(await page.locator("#planning-map g[role=button]").count()===10,"planner ten demand nodes");
+ check((await page.locator("#plan-demand-stats").innerText()).includes("175"),"planner scales OD demand");
+ await page.locator("#copy-a-b").click();
+ check(await page.locator("#b-W").inputValue()==="175","planner copies controls");
+ await page.locator("#a-p").fill("11");check(await page.locator("#export-plans").isDisabled(),"invalid plan disables export");
+ await page.locator("#a-p").fill("3");
+ await page.locator("#plan-a a").filter({hasText:"Save in notebook"}).click();
+ await wait("#notebook-form");
+ check(await page.locator("#draft-W").inputValue()==="175","custom controls transfer to notebook");
+ await page.getByRole("button",{name:"Save on this device"}).click();
+ check((await page.locator("#draft-list").innerText()).includes("Custom controls: W 175"),"custom notebook persistence");
+ await navigate("planner.html","#plan-a");await noOverflow("planner desktop");await screenshot("desktop-planner-dark");
  await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["index.html","#overview-bars .overview-system:first-child"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");

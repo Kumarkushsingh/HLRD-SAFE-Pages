@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive planning and archived scenario comparisons.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>Optimization workspace | HLRD-SAFE</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./analytics.css">
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
+<script type="module" src="./planner.js"></script>
+<link rel="stylesheet" href="./planner.css">
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main" class="wrap research-main">
+<div class="page-intro"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><a href="./live.html">Live workspace</a><span aria-hidden="true">/</span><span>Optimization planner</span></div></div>
+<section class="research-hero planner-hero"><div><p class="eyebrow"><span class="rule"></span>OPTIMIZATION WORKSPACE</p><h1>Design a freight experiment.</h1><p class="hero-lead">Configure two planning cases, inspect the demand network and compare matching archived evidence. Custom scenarios are input previews, not newly solved designs.</p></div><a href="./notebook.html" class="button secondary">Experiment notebook</a></section>
+<div class="planner-notice"><strong>Planning mode</strong><span>Deterministic demand scaling · preflight checks · exact archival lookup. No live solver or LLM execution.</span></div>
+<section class="planner-workbench" aria-label="Planning controls"><div class="planner-panel" id="plan-a"></div><div class="planner-panel" id="plan-b"></div></section>
+<div class="research-links planner-actions"><button type="button" class="button secondary" id="copy-a-b">Copy A into B</button><button type="button" class="button secondary" id="swap-plans">Swap cases</button><button type="button" class="button primary" id="export-plans">Export comparison JSON</button><span id="planner-state" role="status">Loading archived evidence…</span></div>
+<section class="research-panel"><div class="section-head"><h2>Case comparison</h2><p>Results are retrieved only when every control exactly matches a frozen campaign profile.</p></div><div class="research-table-wrap"><table class="research-table planner-comparison"><thead><tr><th>Metric</th><th>Case A</th><th>Case B</th></tr></thead><tbody id="compare-plans"></tbody></table></div><p id="compare-note" class="callout"></p></section>
+<section class="research-panel"><div class="section-head"><h2>Demand network</h2><p>Origin–destination demand, not assigned routes. Select a city to explore outgoing flows.</p></div><div class="research-filter"><label>Inspect case<select id="inspect-plan"><option value="a">Case A</option><option value="b">Case B</option></select></label><label>Origin city<select id="plan-origin"></select></label><label>Minimum flow (t)<input id="flow-threshold" type="range" min="0" max="10" step=".5" value="0"><span id="flow-value">0 t</span></label></div><div class="planner-network"><div class="chart-wrap planner-map"><svg id="planning-map" viewBox="0 0 650 425" role="group" aria-label="Maharashtra OD demand network"></svg><p class="chart-help">Line thickness represents scaled outbound tonnes. Straight lines are schematic OD links, not geographically routed freight paths.</p></div><div><div class="stat-grid" id="plan-demand-stats"></div><div class="research-table-wrap"><table class="research-table"><thead><tr><th>Destination</th><th>Demand (t)</th></tr></thead><tbody id="plan-demand-rows"></tbody></table></div></div></div>
+<details><summary>Inspect all 90 ordered OD pairs</summary><div class="research-table-wrap" id="plan-matrix"></div></details></section>
+<section class="research-panel"><h2>Execution boundary</h2><p>Preflight only validates input ranges and the obvious hub-count bound. It does not prove route eligibility, fleet capacity, feasibility or optimality. The custom bounds are workspace limits, not empirically validated operating ranges.</p><div class="research-links"><a href="./lab.html#network" class="button secondary">Explore archived freight routes</a><a href="./live.html#download" class="button secondary">Qualified local runner setup</a></div></section>
+</main><footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
+</html>

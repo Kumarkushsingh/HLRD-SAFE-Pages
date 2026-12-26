@@ -45,6 +45,16 @@ class WorkspaceTests(unittest.TestCase):
         for invalid in ({"profile":"MH19"},{"system":"M3"},{"status":"executed"},{"notes":"x"*1001}):
             self.assertEqual(self.client.put(path,headers=self.headers,json={**PAYLOAD,**invalid}).status_code,422)
         self.assertEqual(self.client.put(path,headers=self.headers,json={**PAYLOAD,"notes":"x"*17000}).status_code,413)
+    def test_custom_controls_and_legacy_drafts(self):
+        path="/v1/workspace/experiments/"+ID
+        c={"W":175,"p":4,"Ta":7.5,"Th":11}
+        r=self.client.put(path,headers=self.headers,json={**PAYLOAD,"controls":c})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["controls"],c)
+        for bad in ({**c,"W":0},{**c,"Ta":7.25},{**c,"p":11},{**c,"W":True}):
+            self.assertEqual(self.client.put(path,headers=self.headers,json={**PAYLOAD,"controls":bad}).status_code,422)
+        self.assertEqual(self.client.put(path,headers=self.headers,json={**PAYLOAD,"scenario":"hub_failure","controls":{**c,"p":10}}).status_code,422)
+        self.assertIsNone(self.client.put(path,headers=self.headers,json=PAYLOAD).json()["controls"])
     def test_cloud_off_and_public_archive(self):
         with patch.dict(os.environ,{"HLRD_MONGODB_URI":""}):
             self.assertFalse(self.client.get("/v1/workspace/status").json()["configured"])

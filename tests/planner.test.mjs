@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {profileControls} from "../study-core.js";
+import {validateControls,matchingProfile,checkPlan,exactEvidence,deriveDemand,parsePlan,planQuery} from "../planner-core.js";
+const campaign=JSON.parse(readFileSync(new URL("../campaign.json",import.meta.url))).cases;
+const demand=JSON.parse(readFileSync(new URL("../studies/evidence.json",import.meta.url))).demand;
+const plan={profile:"MH1",system:"M2",scenario:"standard",controls:profileControls("MH1")};
+test("all preset profiles match exactly",()=>{for(let n=1;n<=18;n++)assert.equal(matchingProfile(profileControls("MH"+n)),"MH"+n);});
+test("no archive objective for custom inputs",()=>{assert.equal(exactEvidence(plan,campaign).profile,"MH1");assert.equal(exactEvidence({...plan,controls:{...plan.controls,W:175}},campaign),null);});
+test("validation and outage hub bound",()=>{assert(!validateControls({...plan.controls,p:11}));assert(!validateControls({...plan.controls,Ta:7.25}));assert(checkPlan({...plan,scenario:"hub_failure",controls:{...plan.controls,p:10}}).length);assert.deepEqual(checkPlan(plan),[]);});
+test("90 OD pairs conserve custom demand",()=>{const d=deriveDemand(demand,{...plan.controls,W:175});assert.equal(d.pairCount,90);assert(Math.abs(d.total-175)<1e-9);assert(d.rows.every(r=>r.origin!==r.destination));});
+test("configuration round trip and invalid link rejection",()=>{const p={...plan,controls:{...plan.controls,W:175}};assert.deepEqual(parsePlan(new URLSearchParams(planQuery(p))),p);assert.equal(parsePlan(new URLSearchParams("profile=MH1&scenario=standard&system=M2&W=4")),null);});

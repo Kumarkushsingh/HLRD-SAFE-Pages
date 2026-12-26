@@ -80,3 +80,5 @@
 .notebook-card h3 {margin-top:0}
 .notebook-notes {white-space:pre-wrap}
 #draft-status,#cloud-status {margin-top:1rem}
+
+#draft-custom[hidden]{display:none}

@@ -7,10 +7,17 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 router = APIRouter(prefix="/v1/workspace", tags=["Private experiment workspace"])
 MAX_RECORDS = 200
+
+class PlanningControls(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    W: int = Field(ge=1, le=1000)
+    p: int = Field(ge=1, le=10)
+    Ta: float = Field(ge=1, le=24, multiple_of=0.5)
+    Th: float = Field(ge=1, le=24, multiple_of=0.5)
 
 class Experiment(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -19,6 +26,13 @@ class Experiment(BaseModel):
     scenario: Literal["standard", "hub_failure", "route_blockage"]
     system: Literal["M0", "M1", "M2"]
     notes: str = Field(default="", max_length=1000)
+    controls: PlanningControls | None = None
+
+    @model_validator(mode="after")
+    def check_hub_availability(self):
+        if self.controls and self.scenario == "hub_failure" and self.controls.p > 9:
+            raise ValueError("At most nine hubs with one unavailable hub.")
+        return self
 
 def configured():
     return bool(os.getenv("HLRD_MONGODB_URI") and len(os.getenv("HLRD_WORKSPACE_KEY", "")) >= 32)
@@ -65,8 +79,8 @@ class MongoStore:
             if existing is None and self.coll.count_documents({}) >= MAX_RECORDS:
                 raise HTTPException(409, "Workspace limit reached. Export or remove an old draft first.")
             now = datetime.now(timezone.utc).isoformat()
-            row = self.coll.find_one_and_update({"_id": id}, {"$set": {**data, "updated_at": now},
-                "$setOnInsert": {"created_at": now, "schema_version": 1, "status": "draft", "release": "v0.1.1"}},
+            row = self.coll.find_one_and_update({"_id": id}, {"$set": {**data, "updated_at": now, "schema_version": 2},
+                "$setOnInsert": {"created_at": now, "status": "draft", "release": "v0.1.1"}},
                 upsert=True, return_document=ReturnDocument.AFTER)
             return serialize(row)
         except HTTPException:
@@ -81,7 +95,7 @@ class MongoStore:
             raise HTTPException(503, "Cloud storage unavailable.") from None
 
 def serialize(row):
-    return {"id": row["_id"], **{k: row[k] for k in ("title", "profile", "scenario", "system", "notes", "created_at", "updated_at", "schema_version", "status", "release")}}
+    return {"id": row["_id"], **{k: row[k] for k in ("title", "profile", "scenario", "system", "notes", "created_at", "updated_at", "schema_version", "status", "release")}, "controls": row.get("controls")}
 
 @router.get("/status")
 def status():
