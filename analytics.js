@@ -3,7 +3,27 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const fields=["search","system","profile","scenario","outcome","sort"];
 const pageSize=18;
-let data,records=[],page=0,selected=new Map(),opener;
+let data,records=[],page=0,selected=new Map(),opener,activeCase;
+const SAVED_KEY="hlrd-safe-notebook-v1";
+let saved=new Set();
+try { const value=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]"); if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,162)); } catch {}
+function persistSaved(){try{localStorage.setItem(SAVED_KEY,JSON.stringify([...saved]));return true;}catch{return false;}}
+function caseLink(r){const url=new URL("./analytics.html",location.href);url.searchParams.set("case",key(r));return url;}
+function drawSaved(){
+ const list=$("saved-list");list.replaceChildren();const rows=data.cases.filter(r=>saved.has(key(r)));
+ $("clear-saved").disabled=!rows.length;
+ if(!rows.length){list.append(el("p","No saved cases. Open a case from the matrix or explorer and select Save case.","chart-note"));return;}
+ for(const r of rows){const card=el("article",undefined,"saved-card"),a=el("a",title(r));a.href=caseLink(r);a.addEventListener("click",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openCase(r,a);}});const remove=el("button","Remove","button secondary");remove.type="button";remove.addEventListener("click",()=>{saved.delete(key(r));persistSaved();drawSaved();});card.append(a,el("p",outcome(r),"chart-note"),remove);list.append(card);}
+}
+function drawMatrix(){
+ const system=$("matrix-system").value,profiles=[...new Set(data.cases.map(r=>r.profile))].sort((a,b)=>+a.slice(2)-+b.slice(2));
+ const body=$("profile-matrix-rows");body.replaceChildren();
+ for(const profile of profiles){const row=el("tr"),th=el("th",profile);th.scope="row";row.append(th);
+  for(const scenario of Object.keys(scenarios)){const r=data.cases.find(r=>r.system===system&&r.profile===profile&&r.scenario===scenario),td=el("td");
+   if(r){const button=el("button",undefined,"matrix-cell "+(r.feasible?"pass":"fail"));button.type="button";button.setAttribute("aria-label","Inspect "+title(r));button.append(el("strong",r.feasible?number(r.objective):"—"),el("small",r.feasible?"Validated":"Not validated"));button.addEventListener("click",()=>openCase(r,button));td.append(button);}else td.textContent="Unavailable";row.append(td);
+  }body.append(row);
+ }
+}
 const dialog=$("case-dialog");
 const reportFields=[["Outcome",r=>outcome(r)],["Objective (model units)",r=>number(r.objective)],["Semantic check",r=>label(r.semantics)],["Structural check",r=>label(r.structure)],["Human review",r=>label(r.review)],["Code validation",r=>label(r.code)],["Code repairs",r=>r.code==="NOT_RUN"?"Not run":r.codeRepairs],["Solver",r=>label(r.solver)],["Solution validation",r=>label(r.validation)],["Failure",r=>label(r.failure)],["Run ID",r=>r.runId]];
 const evidence=r=>"https://github.com/Kumarkushsingh/HLRD-SAFE-Research/blob/v0.1.1/results/published/"+r.system+"/"+r.system+".jsonl#L"+r.sourceLine;
@@ -25,8 +45,10 @@ function renderOverview(){
  for(const sc of Object.keys(scenarios)){if($("chart-scenario").value&&sc!==$("chart-scenario").value)continue;const tr=el("tr");const th=el("th",scenarios[sc]);th.scope="row";tr.append(th);for(const s of summary(data.cases.filter(r=>r.scenario===sc)))tr.append(el("td",s.passed+" / "+s.total+" ("+s.rate.toFixed(1)+"%)"));tbody.append(tr);}
 }
 function openCase(r,button){
- opener=button;$("detail-title").textContent=title(r);
- const fragment=document.createDocumentFragment();fragment.append(el("p",outcome(r)),facts(r),linkFor(r));$("detail-content").replaceChildren(fragment);dialog.showModal();
+ opener=button;activeCase=r;$("detail-title").textContent=title(r);
+ $("save-case").textContent=saved.has(key(r))?"Remove saved case":"Save case";
+ $("detail-feedback").textContent="";const network=$("case-network");network.hidden=!(r.system==="M2"&&r.profile==="MH1"&&r.scenario!=="standard");network.href="./lab.html?scenario="+encodeURIComponent(r.scenario)+"#network";
+ const fragment=document.createDocumentFragment();fragment.append(el("p",outcome(r)),facts(r),linkFor(r));$("detail-content").replaceChildren(fragment);const url=new URL(location.href);url.searchParams.set("case",key(r));history.replaceState(null,"",url);if(!dialog.open)dialog.showModal();
 }
 function drawTable(){
  const body=$("records");body.replaceChildren();
@@ -100,7 +122,11 @@ function bind(){
  $("print-report").addEventListener("click",()=>{buildPrint();window.print();});
  window.addEventListener("beforeprint",buildPrint);
  $("close-dialog").addEventListener("click",()=>dialog.close());
- dialog.addEventListener("close",()=>opener?.focus());
+ $("matrix-system").addEventListener("change",drawMatrix);
+ $("clear-saved").addEventListener("click",()=>{saved.clear();persistSaved();drawSaved();});
+ $("save-case").addEventListener("click",()=>{if(!activeCase)return;const k=key(activeCase);saved.has(k)?saved.delete(k):saved.add(k);const ok=persistSaved();$("save-case").textContent=saved.has(k)?"Remove saved case":"Save case";$("detail-feedback").textContent=ok?(saved.has(k)?"Saved on this device.":"Removed from notebook."):"Storage unavailable; changes apply only to this session.";drawSaved();});
+ $("share-case").addEventListener("click",async()=>{if(!activeCase)return;try{await navigator.clipboard.writeText(caseLink(activeCase).href);$("detail-feedback").textContent="Case link copied.";}catch{$("detail-feedback").replaceChildren(el("a","Open shareable case link"));$("detail-feedback").firstElementChild.href=caseLink(activeCase);}});
+ dialog.addEventListener("close",()=>{const url=new URL(location.href);url.searchParams.delete("case");history.replaceState(null,"",url);opener?.focus();});
 }
 async function init(){
  try{
@@ -109,7 +135,8 @@ async function init(){
   $("release-label").textContent=data.release;
   for(const p of [...new Set(data.cases.map(r=>r.profile))].sort((a,b)=>+a.slice(2)-+b.slice(2)))$("profile").append(el("option",p));
   const params=new URLSearchParams(location.search);for(const id of fields){const value=params.get(id);if(value!==null&&($(id).tagName==="INPUT"||Array.from($(id).options).some(o=>o.value===value)))$(id).value=value;}
-  bind();renderOverview();refresh();drawCompare();$("dashboard").hidden=false;$("load-state").hidden=true;
+  bind();renderOverview();refresh();drawCompare();drawMatrix();drawSaved();$("dashboard").hidden=false;$("load-state").hidden=true;
+  const requested=data.cases.find(r=>key(r)===params.get("case"));if(requested)openCase(requested,document.querySelector("#matrix-system"));
  }catch(error){console.error(error);const notice=$("load-state");notice.textContent="Archived campaign could not be loaded or failed integrity checks. ";const retry=el("button","Retry","button secondary");retry.type="button";retry.addEventListener("click",()=>location.reload());notice.append(retry);}
 }
 init();

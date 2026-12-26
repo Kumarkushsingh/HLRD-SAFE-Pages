@@ -23,7 +23,7 @@ SCENARIOS = {"standard", "hub_failure", "route_blockage"}
 SYSTEMS = {"M0", "M1", "M2"}
 ACTIONS = {"setup", "run", "review", "decide", "resume", "report", "clarify", "clarify_live", "feedback", "recover"}
 SITE = Path(__file__).resolve().parent.parent
-STATIC = {"runner.html", "runner.js", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
+STATIC = {"runner.html", "runner.js", "shell.js", "shell.css", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
           "index.html", "site.js", "overview.js", "framework.js", "framework.css", "formulation-repair.css",
           "intermodal-yard.webp", "live.html", "workspace.js", "campaign.json", "mh1-comparison.json",
           "analytics.html", "analytics.js", "analytics-core.js", "experiments.html", "experiments.js",

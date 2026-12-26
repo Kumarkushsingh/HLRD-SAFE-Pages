@@ -1,0 +1,94 @@
+import {chromium} from "playwright";
+import {createServer} from "node:http";
+import {readFile, mkdir} from "node:fs/promises";
+import {resolve,extname} from "node:path";
+import {execFileSync} from "node:child_process";
+import assert from "node:assert/strict";
+const root=resolve(import.meta.dirname,".."),prefix="/HLRD-SAFE-Pages/",output=resolve(root,"browser-artifacts");
+await mkdir(output,{recursive:true});
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".webp":"image/webp",".csv":"text/csv; charset=utf-8"};
+const server=createServer(async(req,res)=>{
+ try{
+  const url=new URL(req.url,"http://localhost");
+  if(!url.pathname.startsWith(prefix))throw Error("not found");
+  const path=resolve(root,decodeURIComponent(url.pathname.slice(prefix.length))||"index.html");
+  if(!path.startsWith(root+"/"))throw Error("not found");
+  const bytes=await readFile(path);res.writeHead(200,{"Content-Type":mime[extname(path)]||"application/octet-stream","Cache-Control":"no-store"});res.end(bytes);
+ }catch{res.writeHead(404);res.end("Not found");}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const base="http://localhost:"+server.address().port+prefix;
+let browser;
+const errors=[];
+let assertions=0;
+function check(condition,label){assert.ok(condition,label);assertions++;console.log("PASS:",label);}
+try{
+ browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+ const context=await browser.newContext({viewport:{width:1440,height:960},colorScheme:"light",acceptDownloads:true});
+ const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));
+ const wait=async(selector)=>page.locator(selector).waitFor({state:"visible",timeout:15000});
+ const navigate=async(url,selector)=>{await page.goto(base+url,{waitUntil:"networkidle"});if(selector)await wait(selector);};
+ const screenshot=async(name)=>page.screenshot({path:resolve(output,name+".png"),fullPage:false,animations:"disabled"});
+ const noOverflow=async(label)=>check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+" no horizontal page overflow");
+ await navigate("index.html","#campaign-interactive");
+ await wait("#architecture-player");
+ check(await page.locator("#overview-bars .overview-system").count()===3,"homepage system comparison");
+ check(await page.locator(".launch-card").count()===4,"research tool integration");
+ await noOverflow("homepage desktop");await screenshot("desktop-home-light");
+ await page.locator("#architecture-next").click();
+ check((await page.locator("#architecture-position").innerText()).length>0,"architecture player navigation");
+ await page.locator("#global-search").click();await wait("#global-command");
+ await page.locator("#command-input").fill("MH1 M2 hub failure");
+ await page.locator("#command-results a").filter({hasText:"MH1 · M2 · Hub failure"}).waitFor({state:"visible"});
+ await page.locator("#command-results a").filter({hasText:"MH1 · M2 · Hub failure"}).click();
+ await wait("#case-dialog");check((await page.locator("#detail-title").innerText()).includes("MH1 · M2"),"global search opens exact case");
+ await page.locator("#save-case").click();check((await page.locator("#save-case").innerText()).includes("Remove"),"case notebook save");
+ await page.locator("#close-dialog").click();check(await page.locator("#saved-list .saved-card").count()===1,"notebook lists saved case");
+ await page.locator("#matrix-system").selectOption("M0");check(await page.locator("#profile-matrix-rows .matrix-cell.fail").count()===54,"profile matrix M0 outcomes");
+ await page.locator("#matrix-system").selectOption("M2");check(await page.locator("#profile-matrix-rows .matrix-cell.pass").count()===54,"profile matrix M2 outcomes");
+ await page.locator("#system").selectOption("M2");await page.locator("#scenario").selectOption("route_blockage");
+ check((await page.locator("#result-count").innerText()).includes("18 of 162"),"combined filters");
+ await page.locator("#records input").nth(0).check();await page.locator("#records input").nth(1).check();
+ check(await page.locator("#compare-content article").count()===2,"side-by-side case comparison");
+ for(const [button,ext] of [["export-csv",".csv"],["export-json",".json"]]){
+  const promise=page.waitForEvent("download");await page.locator("#"+button).click();const download=await promise;check(download.suggestedFilename().endsWith(ext),"filtered "+ext+" export");await download.saveAs(resolve(output,"filtered"+ext));
+ }
+ await page.evaluate(()=>{window.print=()=>{};});
+ await page.locator("#print-report").click();check(await page.locator("#print-content tbody tr").count()===18,"report includes every filtered row");
+ check(await page.locator("#print-content svg").count()===2,"report embeds two vector charts");
+ await page.emulateMedia({media:"print"});await page.pdf({path:resolve(output,"campaign-report.pdf"),preferCSSPageSize:true,printBackground:true});await page.emulateMedia({media:"screen"});
+ const pdfText=execFileSync("pdftotext",[resolve(output,"campaign-report.pdf"),"-"],{encoding:"utf8"});
+ for(const txt of ["Archived campaign report","Validated feasible","MH18","route"]){check(pdfText.toLowerCase().includes(txt.toLowerCase()),"PDF text: "+txt);}
+ const pdfInfo=execFileSync("pdfinfo",[resolve(output,"campaign-report.pdf")],{encoding:"utf8"});check(/Pages:\s+[1-9]/.test(pdfInfo),"PDF has rendered pages");
+ execFileSync("pdftoppm",["-f","1","-l","1","-r","125","-png",resolve(output,"campaign-report.pdf"),resolve(output,"report-preview")]);
+ await page.locator("#theme-toggle").click();check(await page.locator("html").getAttribute("data-theme")==="dark","dark mode toggles");
+ await page.evaluate(()=>scrollTo(0,0));await screenshot("desktop-campaign-dark");
+ await navigate("experiments.html","#studies");check(await page.locator("html").getAttribute("data-theme")==="dark","theme persists across pages");
+ await page.locator("#demand-point").selectOption("125");check((await page.locator("#sensitivity-stats").innerText()).includes("15,352.76"),"archived sensitivity point");
+ await page.locator("#ab-profile").selectOption("MH9");await page.locator("#ab-scenario").selectOption("standard");check(await page.locator("#ablation-rows tr").count()===5,"paired branch filter");
+ await noOverflow("experiments desktop");await screenshot("desktop-experiments-dark");
+ await navigate("lab.html?scenario=hub_failure","#network-body");check(await page.locator("#network-scenario").inputValue()==="hub_failure","network deep link");
+ await page.locator("#network-scenario").selectOption("route_blockage");await page.locator("#network-city").selectOption("3");
+ check((await page.locator("#city-info").innerText()).includes("Aurangabad"),"archived route-blockage assignment");
+ await page.locator("#network-threshold").selectOption("20");check((await page.locator("#network-routes").innerText()).includes("No archived paths"),"route threshold filter");
+ await page.locator("#lab-profile").selectOption("MH18");check((await page.locator("#profile-stats").innerText()).includes("150 t"),"formulation profile controls");
+ await page.locator("#network").scrollIntoViewIfNeeded();await screenshot("desktop-network-dark");
+ await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
+ await context.setOffline(true);
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["index.html","#campaign-interactive"]]){
+  await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
+ }
+ await context.setOffline(false);
+ await page.setViewportSize({width:390,height:844});
+ for(const [url,selector] of [["index.html","#campaign-interactive"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["live.html","#download"]]){
+  await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
+ }
+ await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");
+ await page.locator("#primary-nav a").filter({hasText:"Campaign"}).click();await wait("#dashboard");
+ check(await page.locator("#saved-list .saved-card").count()===1,"notebook persists across navigation");
+ check(errors.length===0,"no uncaught browser errors: "+errors.join("; "));
+ console.log("BROWSER CHECKS PASSED:",assertions);
+ await context.close();
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

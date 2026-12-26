@@ -17,25 +17,19 @@
   <link rel="stylesheet" href="./analytics.css">
 <link rel="stylesheet" href="./research.css">
 <script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="identity" href="#research"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
-      <nav aria-label="Primary">
-        <a href="#research" aria-current="page">Research &amp; Results</a>
-        <a href="#framework">Framework</a>
-        <a href="#results">Campaign</a>
-        <a href="./analytics.html">Analytics</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a>
-      </nav>
-      <div class="header-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><a class="button primary workspace-nav" href="./live.html">Live Workspace</a></div>
-    </div>
-  </header>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html" aria-current="page">Research</a><a href="./index.html#framework">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
   <main id="main">
-    <section class="hero wrap" id="research" aria-labelledby="hero-title">
+    <section class="hero home-hero wrap" id="research" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="hero-category">Research &amp; Results</p>
+        <p class="hero-category">Research platform · v0.1.1</p>
         <h1 id="hero-title">Verified freight<br><em>network planning</em></h1>
         <p class="hero-lead">HLRD-SAFE turns a freight planning request into a mathematical model, checks the formulation and solver code, and independently validates the proposed solution.</p>
         <div class="actions workspace-actions">
@@ -43,6 +37,7 @@
           <a class="button secondary" href="#results">View campaign results</a>
         </div>
         <p class="authors">Research by Kumar Kush Singh and Rony Mitra</p>
+        <div class="hero-quick-stats"><div><strong>162</strong><span>Archived campaign runs</span></div><div><strong>18</strong><span>Maharashtra profiles</span></div><div><strong>54/54</strong><span>M2 validated feasible</span></div></div>
       </div>
       <figure class="hero-photo">
         <img src="./intermodal-yard.webp" width="1279" height="853" fetchpriority="high" alt="Illustrative aerial view of a freight yard with rail containers and truck access roads.">
@@ -50,6 +45,12 @@
       </figure>
     </section>
 
+<section class="wrap platform-launch" aria-labelledby="platform-launch-title"><div class="platform-launch-head"><div><h2 id="platform-launch-title">Research tools</h2><p>Explore the framework, inspect evidence, or prepare a fresh local case.</p></div><a class="detail-link" href="#reproduce">Pinned release &amp; reproducibility ↗</a></div><div class="launch-grid">
+<a class="launch-card" href="./analytics.html"><span class="launch-symbol" aria-hidden="true">▥</span><h3>Campaign intelligence</h3><p>All three systems, 162 cases, comparative metrics and reports.</p><span class="launch-arrow">Explore campaign ↗</span></a>
+<a class="launch-card" href="./experiments.html"><span class="launch-symbol" aria-hidden="true">∿</span><h3>Supporting experiments</h3><p>Demand sensitivity and paired formulation ablation.</p><span class="launch-arrow">Inspect evidence ↗</span></a>
+<a class="launch-card" href="./lab.html"><span class="launch-symbol" aria-hidden="true">∑</span><h3>Model &amp; network lab</h3><p>Constraint families, OD grounding and archived freight routes.</p><span class="launch-arrow">Open model lab ↗</span></a>
+<a class="launch-card" href="./live.html"><span class="launch-symbol" aria-hidden="true">▷</span><h3>Live reviewer workspace</h3><p>Set up a local connection to the qualified reviewer CLI.</p><span class="launch-arrow">Start setup ↗</span></a>
+</div></section>
     <section class="section framework" id="framework" aria-labelledby="framework-title">
       <div class="wrap">
         <p class="eyebrow"><span class="rule"></span> THE FRAMEWORK</p>
@@ -450,5 +451,5 @@
     </section>
   </main>
   <footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
-</body>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
 </html>

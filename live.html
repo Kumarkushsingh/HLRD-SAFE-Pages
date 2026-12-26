@@ -12,22 +12,16 @@
   
 <link rel="stylesheet" href="./research.css">
 <script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="identity" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
-      <nav aria-label="Primary">
-        <a href="./">Research &amp; Results</a>
-        <a href="./#framework">Framework</a>
-        <a href="./#results">Campaign</a>
-        <a href="./analytics.html">Analytics</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a>
-      </nav>
-      <div class="header-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><a class="button primary workspace-nav" href="./live.html" aria-current="page">Live Workspace</a></div>
-    </div>
-  </header>
-  <main id="main" class="wrap">
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./index.html#framework">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./live.html" aria-current="page">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main" class="wrap"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><span>Live workspace</span></div>
     <div class="live-layout" id="workspace">
       <section class="live-intro" aria-labelledby="live-title">
         <h1 id="live-title">Live Workspace</h1>
@@ -73,5 +67,5 @@
     </section>
   </main>
   <footer><div class="wrap footer-inner"><a class="identity" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
-</body>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
 </html>

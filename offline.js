@@ -1,6 +1,6 @@
 "use strict";
 (() => {
- if(location.protocol!=="https:"||!("serviceWorker" in navigator))return;
+ if((location.protocol!=="https:"&&location.hostname!=="localhost")||!("serviceWorker" in navigator))return;
  const footer=document.querySelector("footer");
  if(!footer)return;
  const status=document.createElement("p");status.className="offline-status";status.setAttribute("role","status");footer.append(status);

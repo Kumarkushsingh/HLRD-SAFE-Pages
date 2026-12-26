@@ -54,3 +54,16 @@ python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Automated checks cover archived campaign and study counts, demand conservation, CSV handling, paired-set integrity, CLI argument validation, directory containment and loopback HTTP authorization.
+
+## Integrated research console and verification
+
+The shared responsive navigation includes keyboard search (Ctrl/Cmd+K), global case deep links, persistent light/dark preferences and a saved case notebook stored only on the user's device. The campaign profile matrix opens exact archived case records for any of the three systems. The new landing page provides direct tool entry points without duplicating the underlying scientific evidence.
+
+The `Browser and PDF checks` GitHub workflow installs pinned Playwright/Chromium, checks desktop/mobile overflow and interactions, case search and notebook persistence, CSV/JSON exports, actual service-worker offline navigation, and creates a real PDF with vector charts. It uploads screenshots, export files, rendered PDF and a rasterized report preview as a workflow artifact. The data-check workflow also exercises the local bridge from HTTP queue through terminal confirmation and a fixture reviewer subprocess; it does not call a real provider or Gurobi.
+
+To run the browser checks locally (Node 22+, compatible Chromium dependencies, and Poppler utilities):
+```sh
+npm install --no-save --package-lock=false playwright@1.51.1
+npx playwright install --with-deps chromium
+node tests/browser-check.mjs
+```

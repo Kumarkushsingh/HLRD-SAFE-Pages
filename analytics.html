@@ -8,15 +8,16 @@
 <script type="module" src="./analytics.js"></script>
 <link rel="stylesheet" href="./research.css">
 <script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
 </head>
 <body class="analytics-page">
 <a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="wrap header-inner">
-<a class="identity" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
-<nav aria-label="Primary"><a href="./">Research &amp; Results</a><a href="./#framework">Framework</a><a href="./analytics.html" aria-current="page">Analytics</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a></nav>
-<div class="header-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><a class="button primary" href="./live.html">Live Workspace</a></div>
-</div></header>
-<main class="wrap analytics-main" id="main">
+<header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./index.html#framework">Framework</a><a href="./analytics.html" aria-current="page">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+<main class="wrap analytics-main" id="main"><div class="breadcrumb"><a href="./index.html">Research</a><span aria-hidden="true">/</span><span>Campaign</span></div>
 <section class="analytics-hero">
 <div><p class="eyebrow"><span class="rule"></span>RESEARCH ANALYTICS</p><h1>Campaign intelligence.</h1><p class="hero-lead">Compare the systems, inspect verification outcomes, and download the exact archived evidence.</p></div>
 <div class="analytics-provenance"><span class="archive-dot"></span> Archived results · <strong id="release-label">v0.1.1</strong><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Pinned research release ↗</a></div>
@@ -30,6 +31,12 @@
 <div class="analytics-table-scroll"><table class="analytics-table" id="scenario-matrix"><caption class="sr-only">Feasible cases across systems and scenarios</caption><thead><tr><th scope="col">Scenario</th><th scope="col">M0</th><th scope="col">M1</th><th scope="col">M2</th></tr></thead><tbody></tbody></table></div>
 <p class="chart-note">M0 candidates stopped at formulation admission; M2 adds multiple workflow controls. This campaign compares whole systems, not isolated causal effects. Objective costs are only comparable when case assumptions are aligned.</p>
 </section>
+<section class="analytics-panel" id="profile-matrix" aria-labelledby="matrix-heading">
+<div class="overview-heading"><div><h2 id="matrix-heading">Profile matrix</h2><p class="chart-note">Explore every profile and scenario for one selected system. Select a cell to inspect its exact case record.</p></div><label class="inline-filter">System<select id="matrix-system"><option>M2</option><option>M1</option><option>M0</option></select></label></div>
+<div class="matrix-legend"><span><i class="matrix-key pass"></i>Validated feasible</span><span><i class="matrix-key fail"></i>No validated solution</span></div>
+<div class="analytics-table-scroll" tabindex="0" role="region" aria-label="Profile scenario matrix"><table class="analytics-table profile-matrix"><thead><tr><th scope="col">Profile</th><th scope="col">Standard</th><th scope="col">Hub failure</th><th scope="col">Route blockage</th></tr></thead><tbody id="profile-matrix-rows"></tbody></table></div>
+<p class="chart-note">Each cell reports the recorded model objective only when the case has a validated feasible solution. Different scenario assumptions are not directly comparable.</p></section>
+<section class="analytics-panel" id="saved-cases"><div class="overview-heading"><div><h2>Research notebook</h2><p class="chart-note">Saved case shortcuts on this device. No sign-in, server or personal data required.</p></div><button type="button" class="button secondary" id="clear-saved">Clear saved cases</button></div><div id="saved-list" class="saved-grid" aria-live="polite"></div></section>
 <section class="analytics-panel" aria-labelledby="explore-heading" id="cases">
 <div class="overview-heading"><div><h2 id="explore-heading">Case explorer</h2><p class="chart-note">Search, filter and compare archived runs. Select up to two cases for a side-by-side review.</p></div><button class="button secondary" id="reset-filters" type="button">Reset filters</button></div>
 <div class="analytics-filters">
@@ -48,6 +55,6 @@
 </div>
 <section id="print-content" hidden aria-label="Printable research report"></section>
 </main>
-<dialog id="case-dialog" aria-labelledby="detail-title"><div class="dialog-head"><div><p class="eyebrow">ARCHIVED CASE</p><h2 id="detail-title"></h2></div><button id="close-dialog" class="button secondary" type="button" aria-label="Close case details">Close ×</button></div><div id="detail-content"></div></dialog>
+<dialog id="case-dialog" aria-labelledby="detail-title"><div class="dialog-head"><div><p class="eyebrow">ARCHIVED CASE</p><h2 id="detail-title"></h2></div><button id="close-dialog" class="button secondary" type="button" aria-label="Close case details">Close ×</button></div><div id="detail-content"></div><div class="detail-actions"><button class="button primary" type="button" id="save-case">Save case</button><button class="button secondary" type="button" id="share-case">Copy case link</button><a id="case-network" class="button secondary" href="./lab.html#network" hidden>Inspect network</a><span id="detail-feedback" role="status"></span></div></dialog>
 <footer><div class="wrap footer-inner"><a class="identity" href="./">HLRD‑SAFE</a><p>Research by Kumar Kush Singh and Rony Mitra</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
-</body></html>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body></html>
