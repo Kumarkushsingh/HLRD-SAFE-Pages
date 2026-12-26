@@ -1,5 +1,5 @@
 /* Scoped offline cache for the public research demonstration. No API, remote URLs or credentials. */
-const CACHE="hlrd-safe-pages-offline-v6";
+const CACHE="hlrd-safe-pages-offline-v7";
 const prefix="hlrd-safe-pages-offline-";
 const assets=["./","./index.html","./framework.html","./reproducibility.html","./legacy-links.js","./research-data.js","./research-ui.js","./analytics.html","./experiments.html","./lab.html","./live.html","./runner.html","./site.css","./shell.css","./shell.js","./theme.css","./theme.js","./analytics.css","./analytics.js","./analytics-core.js","./overview.js","./site.js","./framework.css","./framework.js","./formulation-repair.css","./workspace.js","./research.css","./study-core.js","./experiments.js","./lab.js","./runner.js","./offline.js","./campaign.json","./mh1-comparison.json","./studies/evidence.json","./studies/sensitivity.csv","./studies/ablation.csv","./studies/demand.csv","./downloads/release.json","./intermodal-yard.webp"];
 const scope=self.registration.scope;

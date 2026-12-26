@@ -1,5 +1,6 @@
 // GitHub Pages is static; resolve old homepage permalinks before rendering.
 (() => {
+ function routeLegacy(){
  const url=new URL(location.href), params=url.searchParams, hash=url.hash.slice(1);
  const requested=params.get("case");
  const valid=/^MH(?:[1-9]|1[0-8])\.(?:standard|hub_failure|route_blockage)\.M[012]$/;
@@ -11,4 +12,7 @@
  else if(["explorer","case-detail","explorer-filters","campaign-interactive","campaign-chart","system-overview","overview-bars","campaign-preview"].includes(hash)){path="analytics.html";anchor=hash.startsWith("campaign")?"objective-profile":hash==="system-overview"||hash==="overview-bars"?"dashboard":"cases";}
  else if(["workspace","download"].includes(hash)){path="live.html";anchor="download";}
  if(path){const next=new URL("./"+path,url);next.search=url.search;next.hash=anchor;location.replace(next.href);}
+ }
+ window.addEventListener("hashchange",routeLegacy);
+ routeLegacy();
 })();
