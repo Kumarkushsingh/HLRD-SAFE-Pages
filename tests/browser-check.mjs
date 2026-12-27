@@ -185,17 +185,19 @@ try{
  await page.getByRole("button",{name:"Save on this device"}).click();
  check((await page.locator("#draft-list").innerText()).includes("Custom controls: W 175"),"custom notebook persistence");
  await navigate("planner.html","#plan-a");await noOverflow("planner desktop");await screenshot("desktop-planner-dark");
- await navigate("reports.html","#report-stats article");await page.locator("#report-system").selectOption("M2");check((await page.locator("#report-stats").innerText()).includes("54"),"report coverage filters");check((await page.locator("#report-pdf").getAttribute("href")).includes("system=M2"),"PDF selection link");
+ await page.locator("#plan-b select").nth(3).selectOption("hub:4");check((await page.locator("#compare-plans").innerText()).includes("Unavailable hub: Nashik"),"custom hub target retained");check(!(await page.locator("#plan-b a").filter({hasText:"Open local runner"}).getAttribute("href")),"custom disruption cannot launch frozen runner");
+ await page.locator("#od-upload").setInputFiles(resolve(root,"studies/demand.csv"));await page.waitForFunction(()=>document.querySelector("#od-status").textContent.includes("Custom OD loaded"));check(!(await page.locator("#plan-a a").filter({hasText:"Open local runner"}).getAttribute("href")),"custom OD cannot launch frozen runner");await page.locator("#od-reset").click();check((await page.locator("#od-status").innerText()).includes("archived OD"),"restore archived OD");
+ await navigate("reports.html","#report-stats article:first-child");await page.locator("#report-system").selectOption("M2");check((await page.locator("#report-stats").innerText()).includes("54"),"report coverage filters");check((await page.locator("#report-pdf").getAttribute("href")).includes("system=M2"),"PDF selection link");
  await navigate("live.html","#download");check((await page.locator("main").innerText()).includes("local-runner/runner.py"),"local runner setup instructions");
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article"],["index.html","#overview-bars .overview-system:first-child"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");
