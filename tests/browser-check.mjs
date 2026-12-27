@@ -203,12 +203,12 @@ try{
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  check(await page.evaluate(async()=>{const names=await caches.keys();return names.some(x=>x.startsWith("hlrd-safe-pages-offline-"));}),"offline cache installed in real browser");
  await context.setOffline(true);
- for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"],["index.html","#overview-bars .overview-system:first-child"]]){
+ for(const [url,selector] of [["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"],["guide.html","#guide-content"],["index.html","#overview-bars .overview-system:first-child"]]){
   await page.goto(base+url,{waitUntil:"domcontentloaded"});await wait(selector);check(true,"offline navigation and data: "+url);
  }
  await context.setOffline(false);
  await page.setViewportSize({width:390,height:844});
- for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"]]){
+ for(const [url,selector] of [["index.html","#overview-bars .overview-system:first-child"],["analytics.html","#dashboard"],["experiments.html","#studies"],["lab.html","#network-body"],["framework.html","#architecture-player"],["reproducibility.html","#sources"],["live.html","#download"],["api.html","#api-form"],["notebook.html","#notebook-form"],["planner.html","#plan-a"],["reports.html","#report-stats article:first-child"],["guide.html","#guide-content"]]){
   await navigate(url,selector);await noOverflow(url+" mobile");await screenshot("mobile-"+url.replace(".html","")+"-dark");
  }
  await page.locator("#nav-toggle").click();check(await page.locator("#primary-nav").isVisible(),"mobile navigation opens");

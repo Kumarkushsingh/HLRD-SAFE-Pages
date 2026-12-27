@@ -96,3 +96,7 @@
 .network-route-path{cursor:pointer;transition:stroke-width .15s}.network-route-path:hover,.network-route-path:focus-visible,.network-route-path.route-selected{stroke:#d58b32;stroke-width:6}.animated-flow{animation:freight-move 1.5s linear infinite}@keyframes freight-move{to{stroke-dashoffset:-34}}
 @media(prefers-reduced-motion:reduce){.animated-flow{animation:none;opacity:0}}
 .network-fleet{display:flex;gap:.6rem;flex-wrap:wrap}.network-fleet article{min-width:100px;flex:1;background:var(--subtle);border:1px solid var(--line);border-radius:8px;padding:.65rem}.network-fleet span{display:block;text-transform:capitalize;font-size:.8rem}.network-fleet strong{font-size:1.5rem}
+/* Keep the native import's intrinsic file picker width within narrow cards. */
+#native-results .notebook-label{display:block;min-width:0;max-width:100%;flex:1 1 240px}
+#native-import{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#native-results .research-links>*{min-width:0;max-width:100%}
