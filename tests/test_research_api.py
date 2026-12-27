@@ -52,6 +52,12 @@ class ResearchAPITest(unittest.TestCase):
         self.assertEqual(r.headers["access-control-allow-origin"],"https://hlrd-safe.onrender.com")
         self.assertEqual(r.headers["x-content-type-options"],"nosniff")
         self.assertNotIn("access-control-allow-origin",self.client.get("/v1/cases",headers={"Origin":"https://unknown.invalid"}).headers)
+    def test_archived_pdf(self):
+        r=self.client.get("/v1/reports/campaign.pdf?system=M2&profile=MH1")
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.headers["content-type"],"application/pdf")
+        self.assertTrue(r.content.startswith(b"%PDF"))
+        self.assertEqual(self.client.get("/v1/reports/campaign.pdf?profile=MH99").status_code,422)
     def test_api_docs(self):
         r=self.client.get("/openapi.json")
         self.assertEqual(r.status_code,200)

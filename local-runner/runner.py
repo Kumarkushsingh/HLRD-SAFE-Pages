@@ -5,6 +5,8 @@ No credentials, subprocess stdin, or solver output are sent to the browser.
 The local operator must confirm each queued command in their own terminal.
 """
 import argparse
+import hashlib
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -23,7 +25,7 @@ SCENARIOS = {"standard", "hub_failure", "route_blockage"}
 SYSTEMS = {"M0", "M1", "M2"}
 ACTIONS = {"setup", "run", "review", "decide", "resume", "report", "clarify", "clarify_live", "feedback", "recover"}
 SITE = Path(__file__).resolve().parent.parent
-STATIC = {"planner.html", "planner.js", "planner-core.js", "planner.css", "notebook.html", "notebook.js", "api.html", "api.js", "api-client.js", "runner.html", "runner.js", "shell.js", "shell.css", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
+STATIC = {"reports.html", "reports.js","planner.html", "planner.js", "planner-core.js", "planner.css", "notebook.html", "notebook.js", "api.html", "api.js", "api-client.js", "runner.html", "runner.js", "shell.js", "shell.css", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
           "index.html", "framework.html", "reproducibility.html", "legacy-links.js", "research-data.js", "research-ui.js", "site.js", "overview.js", "framework.js", "framework.css", "formulation-repair.css",
           "intermodal-yard.webp", "live.html", "workspace.js", "campaign.json", "mh1-comparison.json",
           "analytics.html", "analytics.js", "analytics-core.js", "experiments.html", "experiments.js",
@@ -70,25 +72,81 @@ def build_command(repo, request):
     return command
 
 class Controller:
-    def __init__(self, repo, port):
+    def __init__(self, repo, port, audit_path=None):
         self.repo, self.port = repo, port
+        self.audit_path = audit_path
+        self.history = []
+        self.audit_error = False
+        if audit_path:
+            try:
+                if audit_path.exists():
+                    records = json.loads(audit_path.read_text())
+                    if isinstance(records, list):
+                        self.history = [r for r in records if isinstance(r, dict)][-100:]
+                        for r in self.history:
+                            if r.get("phase") in ("pending", "running"):
+                                r["phase"] = "interrupted"
+                                r.setdefault("events", []).append({"phase":"interrupted","at":self.timestamp()})
+            except (OSError, ValueError):
+                self.audit_error = True
+        self.operation_id = None
         self.token = secrets.token_urlsafe(32)
         self.jobs = queue.Queue(maxsize=1)
         self.lock = threading.Lock()
         self.state = {"phase":"idle","message":"Ready. Queue an operation, then confirm it in the terminal.","exit_code":None,"action":None}
+    @staticmethod
+    def timestamp():
+        return datetime.now(timezone.utc).isoformat()
+    def persist(self):
+        if not self.audit_path:
+            return
+        try:
+            self.audit_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            tmp = self.audit_path.with_name(self.audit_path.name + "." + secrets.token_hex(6))
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                with os.fdopen(fd, "w") as f:
+                    json.dump(self.history[-100:], f, indent=2)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, self.audit_path)
+                self.audit_error = False
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        except OSError:
+            self.audit_error = True
     def status(self):
         with self.lock:
-            return dict(self.state)
+            return {**self.state, "operation_id":self.operation_id, "audit_persistent":bool(self.audit_path) and not self.audit_error}
+    def audit(self):
+        with self.lock:
+            # JSON round trip returns an immutable detached snapshot.
+            return {"operations":json.loads(json.dumps(self.history)), "persistent":bool(self.audit_path) and not self.audit_error}
+
     def enqueue(self, request):
         command = build_command(self.repo, request)
         with self.lock:
             if self.state["phase"] in {"pending", "running"}:
                 raise ValueError("Another operation is pending or running.")
             self.state = {"phase":"pending","message":"Waiting for explicit terminal confirmation.","exit_code":None,"action":request["action"]}
+            self.operation_id = secrets.token_hex(12)
+            meta = {k:request[k] for k in ("system","profile","scenario") if isinstance(request.get(k),str) and request.get(k) in {"system":SYSTEMS,"profile":PROFILES,"scenario":SCENARIOS}[k]}
+            self.history.append({"id":self.operation_id,"action":request["action"],"configuration":meta,"phase":"pending","exit_code":None,"events":[{"phase":"pending","at":self.timestamp()}]})
+            self.history = self.history[-100:]
+            self.persist()
             self.jobs.put_nowait(command)
     def update(self, **kwargs):
         with self.lock:
             self.state.update(kwargs)
+            if self.history and self.history[-1]["id"] == self.operation_id:
+                row = self.history[-1]
+                if "phase" in kwargs and kwargs["phase"] != row["phase"]:
+                    row["phase"] = kwargs["phase"]
+                    row["events"].append({"phase":row["phase"],"at":self.timestamp()})
+                if "exit_code" in kwargs:
+                    row["exit_code"] = kwargs["exit_code"]
+                self.persist()
 
 def handler_for(controller):
     class Handler(SimpleHTTPRequestHandler):
@@ -111,6 +169,10 @@ def handler_for(controller):
             path = urlsplit(self.path).path
             if path == "/api/status":
                 return self.send_json({"local":True,"token":controller.token,**controller.status()})
+            if path == "/api/history":
+                if not secrets.compare_digest(self.headers.get("X-HLRD-Token",""),controller.token):
+                    return self.send_json({"error":"Local authorization required."},403)
+                return self.send_json(controller.audit())
             if path == "/":
                 self.path = "/runner.html"
                 path = "/runner.html"
@@ -151,7 +213,9 @@ def main():
         parser.error("Run this from an interactive terminal; confirmations and CLI prompts require it.")
     if not 1024 <= args.port <= 65535:
         parser.error("Use a local port between 1024 and 65535.")
-    ctl = Controller(repo,args.port)
+    checkout_id = hashlib.sha256(str(repo).encode()).hexdigest()[:20]
+    audit_path = Path.home() / ".hlrd-safe" / "operations" / (checkout_id + ".json")
+    ctl = Controller(repo,args.port,audit_path)
     server = ThreadingHTTPServer(("127.0.0.1",args.port), handler_for(ctl))
     thread = threading.Thread(target=server.serve_forever,daemon=True)
     thread.start()

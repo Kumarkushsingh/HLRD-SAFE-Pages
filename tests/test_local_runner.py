@@ -30,6 +30,16 @@ class RunnerTests(unittest.TestCase):
     def test_review_and_traversal(self):
         self.assertIn("--open",runner.build_command(self.repo,{"action":"review","run_dir":"runs"}))
         with self.assertRaises(ValueError):runner.build_command(self.repo,{"action":"resume","run_dir":"../"})
+    def test_audit_persistence_and_redaction(self):
+        path=self.repo/"audit.json"
+        ctl=runner.Controller(self.repo,0,path)
+        ctl.enqueue({"action":"run","system":"M2","profile":"MH1","scenario":"standard","model":"private-model","endpoint":"https://provider.example/v1"})
+        ctl.update(phase="running")
+        ctl.update(phase="finished",exit_code=0)
+        audit=runner.Controller(self.repo,0,path).audit()
+        self.assertEqual([e["phase"] for e in audit["operations"][0]["events"]],["pending","running","finished"])
+        self.assertNotIn("provider.example",path.read_text())
+        self.assertNotIn("private-model",path.read_text())
     def test_http_authorization_and_queue(self):
         ctl=runner.Controller(self.repo,0)
         server=ThreadingHTTPServer(("127.0.0.1",0),runner.handler_for(ctl))
@@ -49,6 +59,9 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code,403)
             with post(ctl.token,base) as res:self.assertEqual(res.status,202)
             self.assertEqual(ctl.status()["phase"],"pending")
+            with self.assertRaises(HTTPError) as ctx:urlopen(base+"/api/history")
+            self.assertEqual(ctx.exception.code,403)
+            with urlopen(Request(base+"/api/history",headers={"X-HLRD-Token":ctl.token})) as res:self.assertEqual(json.load(res)["operations"][0]["phase"],"pending")
             self.assertEqual(ctl.jobs.get_nowait()[-3:],["setup","--system","M2"])
             with self.assertRaises(HTTPError) as ctx:urlopen(base+"/local-runner/runner.py")
             self.assertEqual(ctx.exception.code,404)

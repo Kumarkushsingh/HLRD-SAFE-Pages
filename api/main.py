@@ -7,7 +7,9 @@ import math
 import os
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from functools import lru_cache
+from .reports import render_report
 from .experiments import router as workspace_router
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,3 +147,14 @@ def studies():
 def study(study: Literal["sensitivity", "ablation", "demand"]):
     data = ARCHIVES["studies"]
     return {"release": RELEASE, "study": study, "records": data[study], "sources": data["sources"]}
+
+
+@lru_cache(maxsize=24)
+def archived_report(system, profile, scenario):
+    rows = select_cases(system=system, profile=profile, scenario=scenario)
+    selection = " / ".join((system or "All systems", profile or "All profiles", scenario or "All scenarios"))
+    return render_report(rows, ARCHIVES, DIGESTS, RELEASE, selection)
+
+@app.get("/v1/reports/campaign.pdf", tags=["Reports"])
+def campaign_report(system: Literal["M0","M1","M2"] | None = None, profile: str | None = Query(default=None, pattern=r"^MH(?:[1-9]|1[0-8])$"), scenario: Literal["standard","hub_failure","route_blockage"] | None = None):
+    return Response(archived_report(system,profile,scenario), media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=hlrd-safe-archived-report.pdf"})

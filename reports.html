@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Filtered research reports and evidence coverage.">
+  <meta name="theme-color" content="#f6f9f7">
+  <title>Research reports | HLRD-SAFE</title>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./theme.js"></script>
+  <script type="module" src="./site.js"></script>
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./analytics.css">
+<link rel="stylesheet" href="./research.css">
+<script defer src="./offline.js"></script>
+<link rel="stylesheet" href="./shell.css"><script defer src="./shell.js"></script>
+<script type="module" src="./reports.js"></script>
+
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header shell-header"><div class="wrap header-inner">
+<a class="identity" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a>
+<nav id="primary-nav" aria-label="Primary"><a href="./index.html">Research</a><a href="./framework.html">Framework</a><a href="./analytics.html">Campaign</a><a href="./experiments.html">Experiments</a><a href="./lab.html">Model lab</a><a href="./reproducibility.html">Reproducibility</a><a href="./live.html">Live workspace</a></nav>
+<div class="header-actions"><button id="global-search" class="global-search" type="button" aria-label="Search research pages and cases">⌕ Search <kbd>Ctrl K</kbd></button><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">☾ Dark</button><button class="shell-icon nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">☰</button></div>
+</div><div class="reading-progress" id="reading-progress" aria-hidden="true"></div></header>
+  <main id="main" class="wrap research-main">
+<div class="page-intro"><div class="breadcrumb"><a href="./analytics.html">Campaign</a><span aria-hidden="true">/</span><span>Research reports</span></div></div>
+<section class="research-hero"><div><p class="eyebrow"><span class="rule"></span>RESEARCH EVIDENCE</p><h1>Build an evidence report.</h1><p class="hero-lead">Select archived cases, audit their coverage and generate a server-rendered PDF with charts, tables and provenance.</p></div></section>
+<section class="research-panel"><div class="section-head"><h2>Report selection</h2><p>Only validated feasible runs have a reported objective. Other retained cases remain in the denominator.</p></div><div class="research-filter"><label>System<select id="report-system"><option value="">All systems</option><option>M0</option><option>M1</option><option>M2</option></select></label><label>Profile<select id="report-profile"><option value="">All profiles</option></select></label><label>Scenario<select id="report-scenario"><option value="">All scenarios</option><option value="standard">Standard operation</option><option value="hub_failure">Hub failure</option><option value="route_blockage">Route blockage</option></select></label></div>
+<div class="stat-grid" id="report-stats" aria-live="polite"></div><div class="research-links"><a id="report-pdf" class="button primary" target="_blank" rel="noopener noreferrer">Generate PDF (online)</a><button type="button" id="report-json" class="button secondary" disabled>Export selected evidence JSON</button></div><p id="report-state" role="status">Loading evidence…</p><p class="callout">The PDF uses immutable server archives. Free Render services may take up to a minute to wake. Offline, export the cached JSON instead.</p></section>
+<section class="research-panel"><h2>Evidence coverage</h2><div class="research-table-wrap"><table class="research-table"><thead><tr><th>Metric</th><th>Available evidence</th><th>Interpretation</th></tr></thead><tbody id="report-coverage"></tbody></table></div><div class="research-links"><a class="button secondary" href="./experiments.html">Sensitivity and paired ablation</a><a class="button secondary" href="./lab.html">Formulation and network lab</a><a class="button secondary" href="./reproducibility.html">Reproducibility</a></div></section>
+<section class="research-panel"><h2>Matched M1 / M2 objectives</h2><p>Only profile/scenario pairs where both systems are validated feasible; ignores the system filter to keep pairs intact. Descriptive difference, not a causal effect or optimality gap.</p><div class="research-table-wrap"><table class="research-table"><thead><tr><th>Profile</th><th>Scenario</th><th>M1 cost</th><th>M2 cost</th><th>M2 − M1</th></tr></thead><tbody id="report-pairs"></tbody></table></div></section>
+</main><footer><div class="wrap footer-inner"><a class="identity" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>HLRD<span>‑SAFE</span></a><p>Hub Location, Routing, and Route Dimensioning</p><a href="https://github.com/Kumarkushsingh/HLRD-SAFE-Research/releases/tag/v0.1.1">Research release v0.1.1</a></div></footer>
+<dialog id="global-command" aria-labelledby="command-title"><div class="command-head"><h2 id="command-title">Find research</h2><button type="button" class="shell-icon" id="command-close" aria-label="Close search">×</button></div><div class="command-search"><label class="sr-only" for="command-input">Search pages and cases</label><input id="command-input" type="search" placeholder="Search pages, MH1, M2, demand…" autocomplete="off"></div><div id="command-results" class="command-results"></div><div class="command-foot">↑ ↓ navigate · Enter open · Esc close</div></dialog><button id="back-top" class="back-top" type="button" aria-label="Back to top" hidden>↑</button></body>
+</html>

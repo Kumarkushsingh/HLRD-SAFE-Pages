@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {profileControls} from "../study-core.js";
-import {validateControls,matchingProfile,checkPlan,exactEvidence,deriveDemand,parsePlan,planQuery} from "../planner-core.js";
+import {validateControls,matchingProfile,checkPlan,exactEvidence,deriveDemand,parsePlan,planQuery,parseDemandCSV} from "../planner-core.js";
 const campaign=JSON.parse(readFileSync(new URL("../campaign.json",import.meta.url))).cases;
 const demand=JSON.parse(readFileSync(new URL("../studies/evidence.json",import.meta.url))).demand;
 const plan={profile:"MH1",system:"M2",scenario:"standard",controls:profileControls("MH1")};
@@ -11,3 +11,5 @@ test("no archive objective for custom inputs",()=>{assert.equal(exactEvidence(pl
 test("validation and outage hub bound",()=>{assert(!validateControls({...plan.controls,p:11}));assert(!validateControls({...plan.controls,Ta:7.25}));assert(checkPlan({...plan,scenario:"hub_failure",controls:{...plan.controls,p:10}}).length);assert.deepEqual(checkPlan(plan),[]);});
 test("90 OD pairs conserve custom demand",()=>{const d=deriveDemand(demand,{...plan.controls,W:175});assert.equal(d.pairCount,90);assert(Math.abs(d.total-175)<1e-9);assert(d.rows.every(r=>r.origin!==r.destination));});
 test("configuration round trip and invalid link rejection",()=>{const p={...plan,controls:{...plan.controls,W:175}};assert.deepEqual(parsePlan(new URLSearchParams(planQuery(p))),p);assert.equal(parsePlan(new URLSearchParams("profile=MH1&scenario=standard&system=M2&W=4")),null);});
+test("custom OD and disruption never match frozen evidence",()=>{assert.equal(exactEvidence({...plan,customDemand:true},campaign),null);assert.equal(exactEvidence({...plan,disruption:"hub:4"},campaign),null);});
+test("strict OD import validates all pairs and normalizes",()=>{const raw=readFileSync(new URL("../studies/demand.csv",import.meta.url),"utf8");const rows=parseDemandCSV(raw);assert.equal(rows.length,90);assert(Math.abs(deriveDemand(rows,plan.controls).total-100)<1e-8);assert.throws(()=>parseDemandCSV(raw.replace("1,2,","1,3,")));assert.throws(()=>parseDemandCSV(raw.replace("2.57994","-1")));});

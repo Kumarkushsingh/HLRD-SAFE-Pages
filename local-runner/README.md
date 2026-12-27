@@ -16,3 +16,5 @@ python3 local-runner/runner.py --repo /absolute/path/to/HLRD-SAFE-Research
 The HTTP server binds to 127.0.0.1, rejects unexpected Host/Origin and unauthorized POST requests, serves only allowed static files from Pages, and launches the fixed reviewer executable with validated arguments (no shell execution). It does not send credentials or stdout/stderr to the browser. Stop with Ctrl+C. Do not expose the port publicly or tunnel it.
 
 The bridge itself can be tested without Docker or Gurobi; actual provider/solver qualification requires the documented research environment, and fresh execution has not been performed by the website.
+
+The browser now displays real bridge lifecycle events and a searchable, exportable audit of the last 100 operations. The audit is stored locally under ~/.hlrd-safe/operations using a checkout-specific identifier and restrictive file permissions. It excludes raw terminal output, commands, paths, endpoints, provider keys and licence details. Interrupted commands are marked interrupted at restart; a successful process exit is not a certificate.
