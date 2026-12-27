@@ -18,14 +18,16 @@ import sys
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import studio_evidence
 
 PROFILES = {f"MH{i}" for i in range(1, 19)}
 SCENARIOS = {"standard", "hub_failure", "route_blockage"}
 SYSTEMS = {"M0", "M1", "M2"}
 ACTIONS = {"setup", "run", "review", "decide", "resume", "report", "clarify", "clarify_live", "feedback", "recover"}
 SITE = Path(__file__).resolve().parent.parent
-STATIC = {"reports.html", "reports.js","planner.html", "planner.js", "planner-core.js", "planner.css", "notebook.html", "notebook.js", "api.html", "api.js", "api-client.js", "runner.html", "runner.js", "shell.js", "shell.css", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
+STATIC = {"guide.html", "guide.js", "chart-tools.js", "notebook-results.js", "studio.js", "studio.css", "result-core.js","reports.html", "reports.js","planner.html", "planner.js", "planner-core.js", "planner.css", "notebook.html", "notebook.js", "api.html", "api.js", "api-client.js", "runner.html", "runner.js", "shell.js", "shell.css", "site.css", "theme.js", "theme.css", "analytics.css", "research.css",
           "index.html", "framework.html", "reproducibility.html", "legacy-links.js", "research-data.js", "research-ui.js", "site.js", "overview.js", "framework.js", "framework.css", "formulation-repair.css",
           "intermodal-yard.webp", "live.html", "workspace.js", "campaign.json", "mh1-comparison.json",
           "analytics.html", "analytics.js", "analytics-core.js", "experiments.html", "experiments.js",
@@ -169,6 +171,33 @@ def handler_for(controller):
             path = urlsplit(self.path).path
             if path == "/api/status":
                 return self.send_json({"local":True,"token":controller.token,**controller.status()})
+            if path in ("/api/runs", "/api/run", "/api/run/pdf"):
+                if not secrets.compare_digest(self.headers.get("X-HLRD-Token",""),controller.token):
+                    return self.send_json({"error":"Local authorization required."},403)
+                try:
+                    if path=="/api/runs":return self.send_json({"runs":studio_evidence.list_runs(controller.repo)})
+                    q=parse_qs(urlsplit(self.path).query)
+                    rid=q.get("id",[""])[0]
+                    if path=="/api/run":
+                        return self.send_json(studio_evidence.inspect(controller.repo,rid,include_pdf=True))
+                    kind=q.get("kind",[""])[0]
+                    if kind not in ("review","report"):raise ValueError("Unknown PDF kind.")
+                    run=studio_evidence.run_for(controller.repo,rid)
+                    info=studio_evidence.inspect(controller.repo,rid)
+                    if kind=="review" and not info["review_pending"]:raise ValueError("No active review.")
+                    raw=studio_evidence.manifest_pdf(controller.repo,run,kind,info["state_sha256"])
+                    if raw is None:return self.send_json({"error":"No current hash-bound PDF. Render it with the native CLI first."},404)
+                    self.send_response(200)
+                    self.send_header("Content-Type","application/pdf")
+                    self.send_header("Content-Disposition",f'attachment; filename="{rid}-{kind}.pdf"')
+                    self.send_header("Content-Length",str(len(raw)))
+                    self.send_header("Cache-Control","no-store")
+                    self.send_header("X-Content-Type-Options","nosniff")
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                except (ValueError,OSError,TypeError,KeyError,AttributeError):
+                    return self.send_json({"error":"Native evidence is missing, being written, or failed identity checks. Refresh after the operation."},409)
             if path == "/api/history":
                 if not secrets.compare_digest(self.headers.get("X-HLRD-Token",""),controller.token):
                     return self.send_json({"error":"Local authorization required."},403)

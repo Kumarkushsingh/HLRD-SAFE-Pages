@@ -23,3 +23,14 @@ export function profileControls(profile){
  const [Ta,Th]=[[8,10],[7,11],[6,12]][Math.floor(n%6/2)];
  return {W:100+25*Math.floor(n/6),p:n%2?4:3,Ta,Th};
 }
+
+export function pairedTransitions(rows){
+ const pairings=branches.slice(1).map((b,i)=>[branches[i],b]);
+ return pairings.map(([from,to])=>{
+  const start=rows.filter(r=>r.branch===from),end=new Map(rows.filter(r=>r.branch===to).map(r=>[r.candidate,r]));
+  const pairs=start.filter(r=>end.has(r.candidate)).map(r=>[r,end.get(r.candidate)]);
+  const counts=f=>[pairs.filter(([a,b])=>!f(a)&&f(b)).length,pairs.filter(([a,b])=>f(a)&&!f(b)).length];
+  const [validGained,validLost]=counts(r=>r.math==="VALID"),[acceptedGained,acceptedLost]=counts(r=>r.accepted===true);
+  return {from,to,n:pairs.length,validGained,validLost,acceptedGained,acceptedLost};
+ });
+}

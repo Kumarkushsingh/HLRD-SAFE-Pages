@@ -19,13 +19,23 @@ function drawSaved(){
  for(const r of rows){const card=el("article",undefined,"saved-card"),a=el("a",title(r));a.href=caseLink(r);a.addEventListener("click",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openCase(r,a);}});const remove=el("button","Remove","button secondary");remove.type="button";remove.addEventListener("click",()=>{saved.delete(key(r));persistSaved();drawSaved();});card.append(a,el("p",outcome(r),"chart-note"),remove);list.append(card);}
 }
 function drawMatrix(){
- const system=$("matrix-system").value,profiles=[...new Set(data.cases.map(r=>r.profile))].sort((a,b)=>+a.slice(2)-+b.slice(2));
+ const system=$("matrix-system").value,metric=$("matrix-metric").value,subset=data.cases.filter(r=>r.system===system),profiles=[...new Set(subset.map(r=>r.profile))].sort((a,b)=>+a.slice(2)-+b.slice(2));
+ const objectives=subset.filter(r=>r.feasible).map(r=>r.objective),lo=Math.min(...objectives),hi=Math.max(...objectives),maxRepairs=Math.max(1,...subset.map(r=>r.codeRepairs));
  const body=$("profile-matrix-rows");body.replaceChildren();
  for(const profile of profiles){const row=el("tr"),th=el("th",profile);th.scope="row";row.append(th);
-  for(const scenario of Object.keys(scenarios)){const r=data.cases.find(r=>r.system===system&&r.profile===profile&&r.scenario===scenario),td=el("td");
-   if(r){const button=el("button",undefined,"matrix-cell "+(r.feasible?"pass":"fail"));button.type="button";button.setAttribute("aria-label","Inspect "+title(r));button.append(el("strong",r.feasible?number(r.objective):"—"),el("small",r.feasible?"Validated":"Not validated"));button.addEventListener("click",()=>openCase(r,button));td.append(button);}else td.textContent="Unavailable";row.append(td);
+  for(const scenario of Object.keys(scenarios)){const r=subset.find(r=>r.profile===profile&&r.scenario===scenario),td=el("td");
+   if(r){const button=el("button",undefined,"matrix-cell "+(r.feasible?"pass":"fail"));let main,sub,shade=null;
+    if(metric==="objective"){main=r.feasible?number(r.objective):"—";sub=r.feasible?"Validated":"Not validated";if(r.feasible)shade=(hi===lo ? .5 :(r.objective-lo)/(hi-lo));}
+    else if(metric==="outcome"){main=r.feasible?"Validated":"Not validated";sub=outcome(r);}
+    else if(metric==="repairs"){main=r.code==="NOT_RUN"?"—":String(r.codeRepairs);sub=r.code==="NOT_RUN"?"Code not run":"Recorded repairs";if(r.code!=="NOT_RUN")shade=r.codeRepairs/maxRepairs;}
+    else{main=label(r[metric]);sub=metric==="structure"?"Structural gate":"Semantic gate";button.className="matrix-cell "+(r[metric]==="PASS"?"pass":r[metric]==="FAIL"?"fail":"");}
+    if(shade!==null){button.classList.add("matrix-intensity");button.style.setProperty("--heat",String(Math.round(12+shade*40))+"%");}
+    button.type="button";button.setAttribute("aria-label","Inspect "+title(r));button.append(el("strong",main),el("small",sub));button.addEventListener("click",()=>openCase(r,button));td.append(button);}else td.textContent="Unavailable";row.append(td);
   }body.append(row);
  }
+ const gateMetric=["structure","semantics"].includes(metric);$("matrix-pass-label").textContent=gateMetric?"Gate passed":"Validated feasible";$("matrix-fail-label").textContent=gateMetric?"Gate failed":"No validated solution";
+ $("matrix-note").textContent=metric==="objective"?"Color intensity is relative to feasible objectives within the selected system. Darker means larger recorded cost, not worse performance across scenarios.":metric==="repairs"?"Darker means more recorded code repairs; not-run cases remain distinct.":"Color and labels represent the recorded outcome of the selected gate.";
+ const gateRows=[["Semantic check","semantics"],["Structural check","structure"],["Code validation","code"],["Solution validation","validation"]].map(([name,k])=>{const tr=el("tr"),pass=subset.filter(r=>r[k]==="PASS").length,fail=subset.filter(r=>r[k]==="FAIL").length;tr.append(el("th",name),el("td",pass),el("td",fail),el("td",subset.length-pass-fail));return tr;});$("matrix-gates").replaceChildren(...gateRows);
 }
 const dialog=$("case-dialog");
 const reportFields=[["Outcome",r=>outcome(r)],["Objective (model units)",r=>number(r.objective)],["Semantic check",r=>label(r.semantics)],["Structural check",r=>label(r.structure)],["Human review",r=>label(r.review)],["Code validation",r=>label(r.code)],["Code repairs",r=>r.code==="NOT_RUN"?"Not run":r.codeRepairs],["Solver",r=>label(r.solver)],["Solution validation",r=>label(r.validation)],["Failure",r=>label(r.failure)],["Run ID",r=>r.runId]];
@@ -129,7 +139,7 @@ function bind(){
  $("print-report").addEventListener("click",()=>{buildPrint();window.print();});
  window.addEventListener("beforeprint",buildPrint);
  $("close-dialog").addEventListener("click",()=>dialog.close());
- $("matrix-system").addEventListener("change",drawMatrix);
+ $("matrix-system").addEventListener("change",drawMatrix);$("matrix-metric").addEventListener("change",drawMatrix);
  $("clear-saved").addEventListener("click",()=>{saved.clear();persistSaved();drawSaved();});
  $("save-case").addEventListener("click",()=>{if(!activeCase)return;const k=key(activeCase);saved.has(k)?saved.delete(k):saved.add(k);const ok=persistSaved();$("save-case").textContent=saved.has(k)?"Remove saved case":"Save case";$("detail-feedback").textContent=ok?(saved.has(k)?"Saved on this device.":"Removed from notebook."):"Storage unavailable; changes apply only to this session.";drawSaved();});
  $("share-case").addEventListener("click",async()=>{if(!activeCase)return;try{await navigator.clipboard.writeText(caseLink(activeCase).href);$("detail-feedback").textContent="Case link copied.";}catch{$("detail-feedback").replaceChildren(el("a","Open shareable case link"));$("detail-feedback").firstElementChild.href=caseLink(activeCase);}});

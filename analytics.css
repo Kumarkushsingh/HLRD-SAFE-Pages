@@ -95,3 +95,5 @@ dialog::backdrop {background:#071b20a8;}
  #print-content .print-case .case-facts>div{padding:2mm;break-inside:avoid}
  #print-content .print-case p{overflow-wrap:anywhere}
 }
+
+.matrix-controls{display:flex;gap:.7rem;flex-wrap:wrap}.matrix-controls label{flex:1;min-width:124px}.matrix-cell.matrix-intensity{background:color-mix(in srgb,#229b7d var(--heat,12%),var(--panel));border-color:color-mix(in srgb,#229b7d 50%,var(--line))}

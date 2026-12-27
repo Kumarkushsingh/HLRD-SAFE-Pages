@@ -39,7 +39,7 @@
         <div class="research-links"><a class="button primary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Pages/archive/refs/heads/main.zip">Download Pages source (ZIP)</a><a class="button secondary" href="https://github.com/Kumarkushsingh/HLRD-SAFE-Pages/tree/main/local-runner">Local bridge guide</a></div>
         <p class="runner-note">From the extracted Pages checkout, point the bridge at your existing HLRD-SAFE-Research checkout:</p>
         <pre class="terminal-command">python3 local-runner/runner.py --repo /absolute/path/to/HLRD-SAFE-Research</pre>
-        <p class="runner-note">This bridge queues operations for the existing reviewer CLI; it does not install the research package, host Gurobi, or execute remotely. Use the qualified local environment and read the terminal output.</p>
+        <p class="runner-note">This bridge queues operations for the existing reviewer CLI; it does not install the research package, host Gurobi, or execute remotely. Use the qualified local environment. The local studio can inspect native run checkpoints, recorded solver telemetry, review PDFs and validated result summaries when these artifacts exist; terminal confirmation remains required.</p>
       </section>
       <section class="runner-setup" id="download" aria-labelledby="download-title" tabindex="-1">
         <h2 id="download-title">Local runner setup</h2>

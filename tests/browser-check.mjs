@@ -94,7 +94,18 @@ try{
  await navigate("experiments.html","#studies");check(await page.locator("html").getAttribute("data-theme")==="dark","theme persists across pages");
  await page.locator("#demand-point").selectOption("125");check((await page.locator("#sensitivity-stats").innerText()).includes("15,352.76"),"archived sensitivity point");
  await page.locator("#ab-profile").selectOption("MH9");await page.locator("#ab-scenario").selectOption("standard");check(await page.locator("#ablation-rows tr").count()===5,"paired branch filter");
+ const firstBar=page.locator("#fleet-chart svg g[role=button]").first().locator("rect").first();
+ check(Number(await firstBar.getAttribute("x"))>74,"fleet first bar clear of y axis");
+ await page.locator("#fleet-chart svg g[role=button]").last().click();
+ check(await page.locator("#demand-point").inputValue()==="150","fleet and cost point selections synchronize");
+ await page.locator("#cost-mode").selectOption("total");
+ check(await page.locator("#cost-chart polyline").count()===1,"cost series filter");
+ check(await page.locator("#paired-transition-rows tr").count()===4,"paired transitions");
+ for(const format of ["svg","png"]){const promise=page.waitForEvent("download");await page.locator('[data-chart-export="cost-chart"][data-format="'+format+'"]').click();const file=await promise;check(file.suggestedFilename().endsWith("."+format),"chart "+format+" export");}
  await noOverflow("experiments desktop");await screenshot("desktop-experiments-dark");
+ await navigate("guide.html","#guide-content");
+ await page.locator("#guide-next").click();check((await page.locator("#guide-position").innerText()).includes("2 of 5"),"guided demo navigation");
+ const bundlePromise=page.waitForEvent("download");await page.locator("#guide-bundle").click();const bundle=await bundlePromise;check(bundle.suggestedFilename().endsWith(".json"),"hashed evidence bundle download");
  await navigate("lab.html?scenario=hub_failure","#network-body");check(await page.locator("#network-scenario").inputValue()==="hub_failure","network deep link");
  await page.locator("#network-scenario").selectOption("route_blockage");await page.locator("#network-city").selectOption("3");
  check((await page.locator("#city-info").innerText()).includes("Aurangabad"),"archived route-blockage assignment");

@@ -12,6 +12,7 @@
   {label:"Research notebook",detail:"Saved cases on this device",url:"./analytics.html#saved-cases",keywords:"saved bookmark notebook"},
   {label:"Optimization planner",detail:"Custom planning controls, case comparison and OD network",url:"./planner.html",keywords:"optimization planner what-if demand scenario compare"},
   {label:"Experiment notebook",detail:"Save private planning configurations and drafts",url:"./notebook.html",keywords:"notebook draft experiment cloud storage"},
+  {label:"Guided research demonstration",detail:"Reviewer walkthrough and hashed public archives",url:"./guide.html",keywords:"demo presentation reproducibility bundle"},
   {label:"Research reports",detail:"Server PDF, archived metric coverage and matched objectives",url:"./reports.html",keywords:"report PDF export audit CVR gap runtime"},
   {label:"Research API",detail:"Versioned queries, release manifest and API documentation",url:"./api.html",keywords:"API backend JSON endpoint"},
   {label:"Reproduce the research",detail:"Pinned release and offline reproduction",url:"./reproducibility.html",keywords:"reproduce source citation"}

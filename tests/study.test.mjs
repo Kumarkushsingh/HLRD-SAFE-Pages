@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {validateStudy,ablationSummary,scaledDemand,profileControls} from "../study-core.js";
+import {validateStudy,ablationSummary,pairedTransitions,scaledDemand,profileControls} from "../study-core.js";
 const data=validateStudy(JSON.parse(readFileSync(new URL("../studies/evidence.json",import.meta.url))));
 test("paired ablation validity and acceptance totals",()=>assert.deepEqual(ablationSummary(data.ablation).map(r=>[r.n,r.valid,r.accepted]),[[27,21,27],[27,21,0],[27,27,24],[27,27,25],[27,27,27]]));
 test("all filtered pairs retain branch denominators",()=>{const s=ablationSummary(data.ablation.filter(r=>r.profile==="MH9"&&r.scenario==="standard"));assert.deepEqual(s.map(r=>r.n),[3,3,3,3,3]);});
 test("demand scaling conserves all ninety OD pairs",()=>{for(let W of [50,75,100,125,150]){const rows=scaledDemand(data.demand,W);assert.equal(rows.length,90);assert.ok(Math.abs(rows.reduce((s,r)=>s+r.tonnes,0)-W)<1e-9);}});
 test("all frozen profiles and extremes",()=>{assert.deepEqual(profileControls("MH1"),{W:100,p:3,Ta:8,Th:10});assert.deepEqual(profileControls("MH18"),{W:150,p:4,Ta:6,Th:12});assert.throws(()=>profileControls("MH19"));});
 test("sensitivity costs and fleet reconcile",()=>{assert.equal(data.sensitivity[0].fleet,2);assert.equal(data.sensitivity[4].fleet,8);assert.equal(data.sensitivity[3].freight_trains,2);assert.throws(()=>validateStudy({...data,sensitivity:data.sensitivity.slice(1)}));});
+test("paired branch transitions retain paired denominators",()=>{const s=pairedTransitions(data.ablation);assert.equal(s.length,4);assert.equal(s[0].acceptedLost,27);assert.equal(s[1].validGained,6);assert.equal(s[1].acceptedGained,24);assert.equal(s[3].acceptedGained,2);assert.ok(s.every(r=>r.n===27));});
